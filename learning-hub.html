@@ -1,0 +1,1437 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🎓 Learning Hub</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/atom-one-dark.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#0d1117;--bg2:#161b22;--bg3:#1c2128;--bg4:#21262d;
+  --border:#30363d;--border2:#3d444d;
+  --text:#e6edf3;--text2:#8b949e;--text3:#6e7681;
+  --accent:#2496ED;--accent-glow:rgba(36,150,237,.25);
+  --green:#3fb950;--green-bg:rgba(63,185,80,.1);--green-border:rgba(63,185,80,.3);
+  --blue:#58a6ff;--blue-bg:rgba(88,166,255,.1);--blue-border:rgba(88,166,255,.3);
+  --purple:#bc8cff;--purple-bg:rgba(188,140,255,.1);--purple-border:rgba(188,140,255,.3);
+  --orange:#ffa657;--orange-bg:rgba(255,166,87,.1);
+  --red:#f85149;
+  --sidebar:264px;--radius:10px;--radius-sm:6px;
+  --font:'Inter',system-ui,sans-serif;
+  --mono:'JetBrains Mono','Fira Code','Cascadia Code',monospace;
+}
+html,body{height:100%;overflow:hidden}
+body{font-family:var(--font);background:var(--bg);color:var(--text);display:flex}
+
+/* ════ SCROLLBAR ════ */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border2);border-radius:9px}
+
+/* ════ SIDEBAR ════ */
+#sidebar{
+  width:var(--sidebar);min-width:var(--sidebar);
+  background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow:hidden;
+}
+.sb-top{
+  padding:16px 14px 12px;border-bottom:1px solid var(--border);
+  background:linear-gradient(160deg,#1a2332 0%,#161b22 100%);
+  flex-shrink:0;
+}
+.logo-row{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.logo-icon{font-size:28px;line-height:1;filter:drop-shadow(0 2px 8px rgba(36,150,237,.4))}
+.logo-name{font-size:17px;font-weight:800;letter-spacing:-.3px;
+  background:linear-gradient(135deg,#60a5fa,#c084fc);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.logo-sub{font-size:10.5px;color:var(--text3);letter-spacing:.3px;margin-top:1px}
+
+/* Topic pills */
+.topic-pills{display:flex;gap:5px;flex-wrap:wrap}
+.topic-pill{
+  display:flex;align-items:center;gap:5px;padding:5px 11px;
+  border-radius:99px;font-size:12px;font-weight:600;cursor:pointer;
+  border:1.5px solid var(--border);background:var(--bg3);color:var(--text2);
+  transition:.15s;user-select:none;white-space:nowrap;
+}
+.topic-pill:hover{border-color:var(--accent);color:var(--text)}
+.topic-pill.active{background:rgba(36,150,237,.15);border-color:var(--accent);color:#fff}
+
+/* Search */
+.sb-search{padding:10px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.sb-search input{
+  width:100%;background:var(--bg3);border:1px solid var(--border);
+  border-radius:var(--radius-sm);padding:7px 10px 7px 32px;
+  color:var(--text);font-size:12.5px;outline:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='13' height='13' viewBox='0 0 24 24' fill='none' stroke='%236e7681' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.35-4.35'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:9px center;transition:.15s;
+}
+.sb-search input:focus{border-color:var(--accent)}
+.sb-search input::placeholder{color:var(--text3)}
+
+/* Progress */
+.sb-progress{padding:10px 14px 12px;border-bottom:1px solid var(--border);flex-shrink:0}
+.prog-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px}
+.prog-label{font-size:11.5px;color:var(--text2)}
+.prog-pct{font-size:12px;font-weight:700;color:var(--accent)}
+.prog-track{height:5px;background:var(--bg3);border-radius:9px;overflow:hidden;position:relative}
+.prog-fill{
+  height:100%;border-radius:9px;
+  background:linear-gradient(90deg,var(--accent),var(--purple));
+  transition:width .5s cubic-bezier(.4,0,.2,1);
+}
+.prog-weeks{display:flex;gap:3px;margin-top:7px}
+.prog-dot{
+  flex:1;height:3px;border-radius:9px;background:var(--bg3);
+  transition:.3s;cursor:pointer;
+}
+.prog-dot.done{background:var(--green)}
+.prog-dot.active{background:var(--accent)}
+
+/* Week list */
+.week-list{flex:1;overflow-y:auto;padding:6px 8px 16px}
+.phase-header{
+  display:flex;align-items:center;gap:7px;
+  padding:12px 6px 5px;font-size:10px;font-weight:700;
+  letter-spacing:1.2px;text-transform:uppercase;color:var(--text3);
+}
+.phase-dot{width:6px;height:6px;border-radius:50%;flex-shrink:0}
+.phase-dot.bg{background:var(--green)}
+.phase-dot.im{background:var(--blue)}
+.phase-dot.ad{background:var(--purple)}
+
+.week-row{
+  display:flex;align-items:center;gap:9px;padding:8px 10px;
+  border-radius:var(--radius-sm);cursor:pointer;transition:.12s;
+  margin-bottom:2px;position:relative;border:1px solid transparent;
+  user-select:none;
+}
+.week-row:hover{background:var(--bg3)}
+.week-row.active{background:rgba(36,150,237,.08);border-color:rgba(36,150,237,.25)}
+.week-row.done .week-num-badge::after{content:'✓';position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:10px}
+
+.week-num-badge{
+  width:30px;height:30px;border-radius:8px;display:flex;align-items:center;
+  justify-content:center;font-size:10.5px;font-weight:700;flex-shrink:0;
+  border:1.5px solid;position:relative;transition:.2s;
+}
+.week-num-badge.bg{color:var(--green);border-color:rgba(63,185,80,.35);background:var(--green-bg)}
+.week-num-badge.im{color:var(--blue);border-color:var(--blue-border);background:var(--blue-bg)}
+.week-num-badge.ad{color:var(--purple);border-color:var(--purple-border);background:var(--purple-bg)}
+.week-row.done .week-num-badge{opacity:.6}
+.week-row.active .week-num-badge{box-shadow:0 0 0 2px rgba(36,150,237,.2)}
+
+.week-info{flex:1;min-width:0}
+.week-row-title{font-size:12.5px;color:var(--text2);line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.week-row.active .week-row-title{color:var(--text)}
+.week-row-sub{font-size:11px;color:var(--text3);margin-top:1px}
+.week-check-icon{font-size:12px;color:var(--green);opacity:0;transition:.2s;flex-shrink:0}
+.week-row.done .week-check-icon{opacity:1}
+
+/* ════ MAIN ════ */
+#main{flex:1;overflow-y:auto;display:flex;flex-direction:column}
+
+/* Welcome */
+#welcome{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  flex:1;padding:40px;text-align:center;gap:18px;
+}
+.wlc-icon{font-size:72px;animation:bob 3s ease-in-out infinite;display:block}
+@keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-12px) rotate(3deg)}}
+.wlc-title{font-size:34px;font-weight:800;letter-spacing:-.5px;line-height:1.15;
+  background:linear-gradient(135deg,#60a5fa 0%,#c084fc 50%,#f472b6 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.wlc-desc{color:var(--text2);font-size:15px;max-width:420px;line-height:1.7}
+.wlc-stats{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 22px;min-width:90px}
+.stat-num{font-size:30px;font-weight:800;color:var(--accent)}
+.stat-lbl{font-size:11.5px;color:var(--text3);margin-top:3px}
+.wlc-btn{
+  padding:12px 32px;background:linear-gradient(135deg,var(--accent),#7c3aed);
+  border:none;border-radius:var(--radius);color:#fff;font-size:15px;font-weight:700;
+  cursor:pointer;transition:.2s;font-family:var(--font);margin-top:4px;
+}
+.wlc-btn:hover{transform:translateY(-2px);box-shadow:0 8px 28px rgba(36,150,237,.45)}
+
+/* Topbar */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(13,17,23,.88);backdrop-filter:blur(14px) saturate(1.5);
+  border-bottom:1px solid var(--border);padding:12px 28px;
+  display:flex;align-items:center;gap:14px;flex-shrink:0;
+}
+.breadcrumb{display:flex;align-items:center;gap:7px;font-size:13px;color:var(--text3)}
+.breadcrumb .sep{color:var(--border2)}
+.bc-current{color:var(--text);font-weight:600;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar-right{margin-left:auto;display:flex;align-items:center;gap:8px}
+.nav-btn{
+  display:flex;align-items:center;gap:5px;padding:6px 13px;
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius-sm);
+  color:var(--text2);font-size:12.5px;cursor:pointer;transition:.15s;font-family:var(--font);
+}
+.nav-btn:hover:not([disabled]){border-color:var(--accent);color:var(--text)}
+.nav-btn[disabled]{opacity:.3;cursor:not-allowed}
+
+/* Week content */
+#week-view{flex:1;overflow-y:auto;display:none}
+.content-wrap{max-width:920px;padding:28px 32px 80px;margin:0 auto}
+
+/* Week hero */
+.w-hero{margin-bottom:26px}
+.w-hero-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.phase-badge{
+  padding:3px 11px;border-radius:99px;font-size:11px;font-weight:700;
+  letter-spacing:.5px;text-transform:uppercase;
+}
+.phase-badge.bg{background:var(--green-bg);color:var(--green);border:1px solid var(--green-border)}
+.phase-badge.im{background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-border)}
+.phase-badge.ad{background:var(--purple-bg);color:var(--purple);border:1px solid var(--purple-border)}
+.w-num-label{font-size:12px;color:var(--text3);font-weight:600;letter-spacing:.3px}
+.hours-tag{font-size:11.5px;color:var(--text3);padding:3px 10px;border:1px solid var(--border);border-radius:99px}
+.w-hero h1{font-size:28px;font-weight:800;letter-spacing:-.5px;line-height:1.2;margin-bottom:9px}
+.w-desc{color:var(--text2);font-size:14.5px;line-height:1.7}
+.concepts{display:flex;flex-wrap:wrap;gap:6px;margin-top:14px}
+.ctag{
+  padding:3px 11px;border-radius:6px;font-size:12px;font-weight:500;
+  background:var(--bg3);border:1px solid var(--border);color:var(--text2);
+  transition:.15s;cursor:default;
+}
+.ctag:hover{border-color:var(--accent);color:var(--text)}
+
+/* Objective */
+.objective{
+  background:linear-gradient(135deg,rgba(36,150,237,.07),rgba(188,140,255,.05));
+  border:1px solid rgba(36,150,237,.2);border-radius:var(--radius);
+  padding:14px 18px;margin-bottom:22px;display:flex;align-items:flex-start;gap:12px;
+}
+.obj-icon{font-size:20px;flex-shrink:0;margin-top:1px}
+.obj-label{font-size:10.5px;font-weight:700;color:var(--accent);letter-spacing:.5px;text-transform:uppercase;margin-bottom:4px}
+.obj-text{font-size:13.5px;color:var(--text2);line-height:1.65}
+
+/* Tabs */
+.tabs-bar{
+  display:flex;gap:2px;padding:4px;background:var(--bg2);
+  border:1px solid var(--border);border-radius:var(--radius);
+  margin-bottom:20px;flex-wrap:wrap;
+}
+.tab-btn{
+  padding:7px 16px;border-radius:7px;font-size:13px;font-weight:600;
+  cursor:pointer;border:none;background:transparent;color:var(--text2);
+  transition:.15s;font-family:var(--font);display:flex;align-items:center;gap:6px;
+  white-space:nowrap;
+}
+.tab-btn:hover{color:var(--text);background:var(--bg3)}
+.tab-btn.active{background:var(--bg3);color:var(--text);box-shadow:inset 0 0 0 1px var(--border2)}
+.tab-panel{display:none;animation:fadeIn .18s ease}
+.tab-panel.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
+
+/* Card */
+.card{
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);
+  padding:20px;margin-bottom:16px;transition:border-color .15s;
+}
+.card:hover{border-color:var(--border2)}
+.card-head{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.card-ico{
+  width:34px;height:34px;border-radius:9px;display:flex;align-items:center;
+  justify-content:center;font-size:16px;flex-shrink:0;
+}
+.ico-blue{background:var(--blue-bg)} .ico-green{background:var(--green-bg)}
+.ico-purple{background:var(--purple-bg)} .ico-orange{background:var(--orange-bg)}
+.ico-red{background:rgba(248,81,73,.1)}
+.card-title{font-size:14.5px;font-weight:700}
+.card-sub{font-size:11.5px;color:var(--text3);margin-top:1px}
+
+/* Note rows */
+.note-row{
+  display:flex;gap:10px;padding:9px 12px;background:var(--bg3);
+  border-radius:var(--radius-sm);margin-bottom:7px;align-items:flex-start;
+  border-left:3px solid var(--accent);
+}
+.note-row:last-child{margin-bottom:0}
+.note-bullet{color:var(--accent);font-size:14px;flex-shrink:0;margin-top:1px;line-height:1}
+.note-text{font-size:13.5px;color:var(--text2);line-height:1.65}
+.note-text strong{color:var(--text);font-weight:600}
+.note-text code{
+  font-family:var(--mono);font-size:12px;
+  background:var(--bg4);padding:1px 6px;border-radius:4px;color:var(--orange);
+}
+
+/* Info table */
+.tbl-wrap{overflow-x:auto;border-radius:var(--radius-sm);border:1px solid var(--border)}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{
+  background:var(--bg3);padding:9px 14px;text-align:left;
+  font-weight:600;color:var(--text2);font-size:12px;border-bottom:1px solid var(--border);
+  white-space:nowrap;
+}
+tbody td{padding:9px 14px;border-bottom:1px solid var(--border);color:var(--text2);line-height:1.55}
+tbody tr:last-child td{border-bottom:none}
+tbody tr:hover td{background:rgba(255,255,255,.02)}
+td code{font-family:var(--mono);font-size:12px;background:var(--bg4);padding:1px 6px;border-radius:4px;color:var(--orange)}
+.g{color:var(--green);font-weight:700} .r{color:var(--red);font-weight:700}
+.b{color:var(--blue);font-weight:600} .p{color:var(--purple);font-weight:600}
+
+/* Session grid */
+.sessions{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:680px){.sessions{grid-template-columns:1fr}}
+.sess-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px}
+.sess-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;margin-bottom:11px;display:flex;align-items:center;gap:6px}
+.sess-label.a{color:var(--blue)} .sess-label.b{color:var(--green)}
+.sess-item{display:flex;gap:8px;font-size:13px;color:var(--text2);margin-bottom:9px;line-height:1.55;align-items:flex-start}
+.sess-item:last-child{margin-bottom:0}
+.sess-bullet{color:var(--text3);flex-shrink:0;font-size:14px;margin-top:1px}
+
+/* Code */
+.code-block{position:relative;border-radius:var(--radius-sm);overflow:hidden}
+.code-topbar{
+  display:flex;align-items:center;justify-content:space-between;
+  background:#161b22;padding:8px 14px;border-bottom:1px solid #30363d;
+}
+.code-lang-tag{font-size:11px;color:var(--text3);font-family:var(--mono);letter-spacing:.5px}
+.copy-btn{
+  font-size:11.5px;color:var(--text3);background:var(--bg4);padding:3px 11px;
+  border-radius:5px;border:1px solid var(--border);cursor:pointer;transition:.15s;font-family:var(--font);
+}
+.copy-btn:hover{color:var(--text);border-color:var(--accent)}
+.code-block pre{margin:0;max-height:400px;overflow-y:auto}
+.code-block pre code{font-family:var(--mono)!important;font-size:13px!important;line-height:1.65!important;padding:16px 18px!important}
+
+/* Resources */
+.res-item{
+  display:flex;align-items:center;gap:10px;padding:10px 14px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);
+  text-decoration:none;color:var(--text2);font-size:13px;transition:.15s;margin-bottom:7px;
+}
+.res-item:last-child{margin-bottom:0}
+.res-item:hover{border-color:var(--accent);color:var(--text);transform:translateX(2px)}
+.res-ico{font-size:14px;flex-shrink:0}
+.res-arrow{color:var(--text3);font-size:13px;margin-left:auto;flex-shrink:0}
+
+/* Checklist */
+.check-item{
+  display:flex;align-items:flex-start;gap:12px;padding:12px 14px;
+  background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);
+  cursor:pointer;transition:.15s;margin-bottom:8px;user-select:none;
+}
+.check-item:last-child{margin-bottom:0}
+.check-item:hover{border-color:var(--border2)}
+.check-item.done{background:rgba(63,185,80,.07);border-color:rgba(63,185,80,.3)}
+.chk-box{
+  width:20px;height:20px;border-radius:6px;border:2px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;transition:.15s;
+}
+.check-item.done .chk-box{background:var(--green);border-color:var(--green)}
+.chk-tick{color:#fff;font-size:11px;opacity:0;transition:.15s}
+.check-item.done .chk-tick{opacity:1}
+.chk-lbl{font-size:13.5px;color:var(--text2);line-height:1.6;transition:.15s}
+.check-item.done .chk-lbl{color:var(--text3);text-decoration:line-through}
+.check-progress{
+  display:flex;align-items:center;gap:12px;padding:12px 16px;
+  background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:14px;
+}
+.chk-prog-bar{flex:1;height:6px;background:var(--bg3);border-radius:9px;overflow:hidden}
+.chk-prog-fill{height:100%;background:linear-gradient(90deg,var(--green),#22c55e);border-radius:9px;transition:.4s}
+.chk-prog-text{font-size:12px;font-weight:700;color:var(--green);white-space:nowrap;min-width:36px;text-align:right}
+
+/* Completion banner */
+.done-banner{
+  display:none;align-items:center;gap:14px;padding:16px 20px;
+  background:linear-gradient(135deg,rgba(63,185,80,.12),rgba(63,185,80,.05));
+  border:1px solid rgba(63,185,80,.3);border-radius:var(--radius);
+  margin-top:14px;animation:slideUp .3s ease;
+}
+.done-banner.show{display:flex}
+@keyframes slideUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.done-title{font-size:15px;font-weight:700;color:var(--green);margin-bottom:2px}
+.done-sub{font-size:13px;color:var(--text3)}
+
+/* Section headers inside tabs */
+.sec-title{
+  font-size:13px;font-weight:700;color:var(--text2);letter-spacing:.3px;
+  text-transform:uppercase;margin:20px 0 10px;display:flex;align-items:center;gap:8px;
+}
+.sec-title::after{content:'';flex:1;height:1px;background:var(--border)}
+.sec-title:first-child{margin-top:0}
+
+/* Comparison box */
+.compare{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+@media(max-width:640px){.compare{grid-template-columns:1fr}}
+.compare-card{background:var(--bg3);border:1px solid var(--border);border-radius:var(--radius-sm);padding:14px}
+.compare-label{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+.compare-label.good{color:var(--green)} .compare-label.bad{color:var(--red)}
+.compare-code{
+  font-family:var(--mono);font-size:12.5px;color:var(--text2);
+  background:var(--bg4);padding:10px 12px;border-radius:var(--radius-sm);
+  white-space:pre;line-height:1.6;overflow-x:auto;
+}
+.compare-code.good{border-left:3px solid var(--green)}
+.compare-code.bad{border-left:3px solid var(--red)}
+
+/* ════ WEEK INTRO ════ */
+.week-intro{
+  background:linear-gradient(135deg,rgba(36,150,237,.06),rgba(188,140,255,.04));
+  border:1px solid rgba(36,150,237,.15);border-radius:var(--radius);
+  padding:18px 22px;margin-bottom:20px;
+}
+.week-intro p{font-size:14px;color:var(--text2);line-height:1.9;margin-bottom:10px}
+.week-intro p:last-child{margin-bottom:0}
+.week-intro strong{color:var(--text)}
+.week-intro code{font-family:var(--mono);font-size:12px;background:var(--bg4);padding:1px 6px;border-radius:4px;color:var(--orange)}
+.week-intro em{color:var(--accent);font-style:normal;font-weight:600}
+
+/* ════ EXPANDABLE NOTES ════ */
+.note-expand{
+  background:var(--bg3);border-radius:var(--radius-sm);margin-bottom:8px;
+  border-left:3px solid var(--accent);overflow:hidden;transition:box-shadow .15s;
+}
+.note-expand:last-of-type{margin-bottom:0}
+.note-expand:hover{box-shadow:0 2px 12px rgba(36,150,237,.12)}
+.note-trigger{
+  display:flex;gap:10px;padding:11px 14px;cursor:pointer;
+  align-items:flex-start;user-select:none;
+}
+.note-trigger:hover{background:rgba(255,255,255,.025)}
+.note-chevron{
+  font-size:10px;color:var(--accent);flex-shrink:0;margin-top:4px;
+  transition:transform .22s ease;
+}
+.note-expand.open .note-chevron{transform:rotate(90deg)}
+.note-title{font-size:13.5px;color:var(--text2);line-height:1.65;flex:1}
+.note-title strong{color:var(--text);font-weight:600}
+.note-title code{font-family:var(--mono);font-size:12px;background:var(--bg4);padding:1px 6px;border-radius:4px;color:var(--orange)}
+.note-body{max-height:0;overflow:hidden;transition:max-height .38s cubic-bezier(.4,0,.2,1)}
+.note-expand.open .note-body{max-height:700px}
+.note-body-inner{padding:12px 16px 14px 34px;border-top:1px solid var(--border)}
+.note-detail{font-size:13.5px;color:var(--text2);line-height:1.8;margin-bottom:12px}
+.note-detail strong{color:var(--text)}
+.note-detail code{font-family:var(--mono);font-size:12px;background:var(--bg4);padding:1px 6px;border-radius:4px;color:var(--orange)}
+.note-ex-label{
+  font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.7px;
+  color:var(--text3);margin-bottom:7px;display:flex;align-items:center;gap:6px;
+}
+.note-ex-label::before{content:'';width:3px;height:12px;border-radius:2px;display:inline-block}
+.note-ex-label.analogy::before{background:var(--orange)}
+.note-ex-label.code::before{background:var(--purple)}
+.note-ex-text{
+  font-size:13px;color:var(--text2);line-height:1.75;
+  background:var(--bg4);padding:10px 14px;border-radius:var(--radius-sm);
+  border-left:3px solid var(--orange);
+}
+.note-ex-code{
+  font-family:var(--mono);font-size:12.5px;color:var(--text2);
+  background:var(--bg4);padding:10px 14px;border-radius:var(--radius-sm);
+  white-space:pre;line-height:1.65;overflow-x:auto;
+  border-left:3px solid var(--purple);
+}
+
+/* Callout */
+.callout{
+  display:flex;gap:11px;padding:12px 16px;border-radius:var(--radius-sm);
+  margin-bottom:12px;align-items:flex-start;
+}
+.callout.info{background:rgba(88,166,255,.07);border:1px solid rgba(88,166,255,.2)}
+.callout.warn{background:rgba(255,166,87,.07);border:1px solid rgba(255,166,87,.25)}
+.callout.tip{background:rgba(63,185,80,.07);border:1px solid rgba(63,185,80,.2)}
+.callout-icon{font-size:16px;flex-shrink:0;margin-top:1px}
+.callout-text{font-size:13px;color:var(--text2);line-height:1.65}
+.callout-text strong{color:var(--text)}
+.callout-text code{font-family:var(--mono);font-size:12px;background:var(--bg4);padding:1px 6px;border-radius:4px;color:var(--orange)}
+</style>
+</head>
+<body>
+
+<!-- ════ SIDEBAR ════ -->
+<aside id="sidebar">
+  <div class="sb-top">
+    <div class="logo-row">
+      <span class="logo-icon">🎓</span>
+      <div><div class="logo-name">Learning Hub</div><div class="logo-sub">Beginner → Advanced</div></div>
+    </div>
+    <div class="topic-pills" id="topicPills"></div>
+  </div>
+  <div class="sb-search"><input type="text" id="searchBox" placeholder="ค้นหา week หรือหัวข้อ…"></div>
+  <div class="sb-progress">
+    <div class="prog-meta">
+      <span class="prog-label" id="progLabel">ยังไม่ได้เริ่ม</span>
+      <span class="prog-pct" id="progPct">0%</span>
+    </div>
+    <div class="prog-track"><div class="prog-fill" id="progFill" style="width:0%"></div></div>
+    <div class="prog-weeks" id="progDots"></div>
+  </div>
+  <div class="week-list" id="weekList"></div>
+</aside>
+
+<!-- ════ MAIN ════ -->
+<main id="main">
+  <!-- Welcome -->
+  <div id="welcome">
+    <span class="wlc-icon" id="wlcIcon">🐳</span>
+    <div class="wlc-title" id="wlcTitle">Docker Learning Hub</div>
+    <div class="wlc-desc" id="wlcDesc">เรียนรู้ Docker ตั้งแต่พื้นฐานจนถึง Production — 12 สัปดาห์ · 48 ชั่วโมง</div>
+    <div class="wlc-stats" id="wlcStats">
+      <div class="stat-card"><div class="stat-num">12</div><div class="stat-lbl">Weeks</div></div>
+      <div class="stat-card"><div class="stat-num">48</div><div class="stat-lbl">Hours</div></div>
+      <div class="stat-card"><div class="stat-num">3</div><div class="stat-lbl">Phases</div></div>
+    </div>
+    <button class="wlc-btn" id="startBtn">เริ่มเรียน Week 1 →</button>
+  </div>
+
+  <!-- Week view -->
+  <div id="week-view">
+    <div class="topbar">
+      <div class="breadcrumb">
+        <span id="bcTopic">Docker</span>
+        <span class="sep">›</span>
+        <span class="bc-current" id="bcWeek">—</span>
+      </div>
+      <div class="topbar-right">
+        <button class="nav-btn" id="prevBtn">← ก่อนหน้า</button>
+        <button class="nav-btn" id="nextBtn">ถัดไป →</button>
+      </div>
+    </div>
+    <div class="content-wrap" id="contentArea"></div>
+  </div>
+</main>
+
+<script>
+// ══════════════════════════════════════════
+//   TOPIC DATA
+// ══════════════════════════════════════════
+const TOPICS = [{
+  id:'docker', name:'Docker', icon:'🐳', hours:48,
+  weeks:[
+
+  // ─── W01 ──────────────────────────────
+  {id:'w01',num:1,title:'Docker คืออะไร & ติดตั้ง',phase:'Beginner',hours:4,
+   keyConcepts:['Container','Image','Daemon','Client','Registry','Namespace','cgroups'],
+   objective:'อธิบาย Docker architecture ได้, ติดตั้ง Docker Desktop และรัน hello-world สำเร็จ',
+   description:'ทำความรู้จัก container technology เปรียบเทียบกับ VM, ติดตั้ง Docker Desktop และรัน container แรก',
+   intro:`<p><strong>Docker</strong> คือ platform ที่ให้เราบรรจุโค้ดพร้อม environment ทั้งหมด (OS libraries, dependencies, config) ลงใน "กล่อง" ที่เรียกว่า <strong>Container</strong> แล้ว run ได้เหมือนกันทุกเครื่อง ไม่ว่าจะเป็น laptop ของ developer, server ทดสอบ หรือ cloud production</p><p>ก่อนมี Docker ปัญหาที่พบบ่อยที่สุดคือ <em>"Works on my machine"</em> — โค้ดรันได้บนเครื่อง dev แต่พอ deploy ขึ้น server แล้วพัง เพราะ version ของ Node.js, Python หรือ library ไม่ตรงกัน Docker แก้ปัญหานี้โดยบรรจุทุกอย่างที่ app ต้องการไว้ในกล่องเดียวและ ship ไปพร้อมกัน</p><p>ใน Week นี้เราจะเข้าใจว่า Docker ทำงานอย่างไรภายใน (Namespaces + cgroups), ความแตกต่างระหว่าง Container กับ VM, และติดตั้ง Docker Desktop เพื่อรัน container แรก</p>`,
+   notes:[
+     {t:'Docker ใช้ <strong>Linux Namespaces</strong> แยก process และ <strong>cgroups</strong> จำกัด resource (CPU, Memory, I/O)',
+      detail:'<strong>Namespace</strong> คือกล่องที่ซ่อน process ของ container ไว้ — container แต่ละตัวมองเห็นแค่โลกของตัวเองไม่รู้จัก container อื่น ส่วน <strong>cgroups</strong> (control groups) เปรียบเหมือน traffic police คอยจำกัดว่าแต่ละ container ใช้ CPU/RAM/IO ได้มากแค่ไหน ป้องกันไม่ให้ container ตัวหนึ่งกิน resource จน container อื่นล่ม',
+      example:'ลองนึกถึงคอนโดมิเนียม:\n• Namespace = ห้องพักแต่ละห้อง (มีกุญแจ, พื้นที่, ความเป็นส่วนตัวของตัวเอง)\n• cgroups = กฎห้องพัก (ห้ามเปิดเสียงดังเกิน, ใช้น้ำไม่เกิน X ลิตร, ใช้ไฟฟ้าไม่เกิน Y kWh)\n• Linux kernel = โครงสร้างอาคาร ทุกห้องใช้ร่วมกัน',exType:'analogy'},
+
+     {t:'<strong>Container ≠ VM</strong>: container share kernel กับ host ทำให้ boot เร็วกว่า (~วินาที) และขนาดเล็กกว่า (MB vs GB)',
+      detail:'VM เหมือนซื้อบ้านใหม่ทั้งหลัง — ต้องมี OS ของตัวเอง ใช้เวลาสร้างนาที กิน RAM ไปหลาย GB แม้ยังไม่ทำอะไร Container เหมือนเช่าห้องในอพาร์ตเมนต์ — ใช้โครงสร้าง (kernel) ร่วมกับ host เข้าพักได้เป็นวินาที และขนาดเล็กกว่ามาก',
+      example:'VM:        boot 2-3 นาที | RAM ≥1GB | ขนาด ≥4GB | มี OS แยก\nContainer: boot 1-2 วินาที | RAM ≤50MB | ขนาด ≤100MB | share kernel\n\nอุปมา: VM = บ้านเดี่ยว | Container = ห้องในคอนโด',exType:'analogy'},
+
+     {t:'<strong>Docker Architecture</strong>: Client ส่ง command → <code>dockerd</code> Daemon จัดการ → pull image จาก Registry',
+      detail:'เวลาพิมพ์คำสั่ง docker วิ่งผ่าน 3 ส่วน: <strong>Client</strong> รับคำสั่งจากเรา → <strong>Daemon (dockerd)</strong> ทำงานอยู่ background รับคำสั่งและจัดการทุกอย่าง → <strong>Registry</strong> คลังเก็บ image ถ้าไม่มีใน local daemon จะไปดึงมา',
+      example:'คุณพิมพ์: docker run nginx\n\nFlow:\n  [Docker CLI] → ส่ง API request →\n  [dockerd daemon] → มี nginx image? ไม่มี →\n  [Docker Hub Registry] → ดึง nginx image →\n  [dockerd] → สร้าง container → รัน',exType:'code'},
+
+     {t:'<strong>Image</strong> = template (read-only blueprint), <strong>Container</strong> = running instance ของ image',
+      detail:'<strong>Image</strong> เปรียบเหมือนแบบก่อสร้างบ้าน (blueprint) — อ่านได้อย่างเดียว ไม่เปลี่ยนแปลง จาก image เดียวสร้าง container ได้กี่ตัวก็ได้ <strong>Container</strong> คือบ้านที่สร้างจาก blueprint นั้นจริงๆ — มีชีวิต แก้ไขได้ แต่ถ้าลบ container ทิ้ง image ก็ยังอยู่',
+      example:'Image = แม่พิมพ์คุกกี้ (cookie cutter)\nContainer = คุกกี้จริงๆ ที่ปั้นออกมา\n\nจากแม่พิมพ์เดียว ปั้นได้หลายชิ้น:\ndocker run nginx  # container 1\ndocker run nginx  # container 2 (จาก image เดียวกัน)\ndocker run nginx  # container 3\n→ image nginx ยังอยู่เหมือนเดิม',exType:'analogy'},
+
+     {t:'<strong>Docker Desktop</strong> รวม daemon + CLI + GUI พร้อมใช้บน Mac/Windows/Linux',
+      detail:'Docker Desktop แพ็กทุกอย่างไว้ในโปรแกรมเดียว: dockerd daemon, docker CLI, GUI สำหรับดู containers และบน Mac/Windows จะสร้าง Linux VM เล็กๆ อัตโนมัติ เพราะ container ต้องการ Linux kernel ซึ่ง Mac/Windows ไม่มีโดยตรง',
+      example:'Docker Desktop = กล่อง All-in-One:\n• dockerd daemon (backend ที่ทำงานจริง)\n• docker CLI (คำสั่งที่พิมพ์ใน terminal)\n• GUI Dashboard (ดู containers แบบ visual)\n• Linux VM เล็กๆ (สำหรับ Mac/Windows)\nติดตั้งครั้งเดียว พร้อมใช้งานทันที',exType:'analogy'},
+   ],
+   table:{
+     head:['','Container','Virtual Machine'],
+     rows:[
+       ['Kernel','Share กับ host','แยก kernel ของตัวเอง'],
+       ['Boot time','วินาที','นาที'],
+       ['ขนาด','MB','GB'],
+       ['Isolation','Process-level','Hardware-level'],
+       ['Performance','สูง (ไม่มี overhead)','ต่ำกว่า (hypervisor)'],
+     ]
+   },
+   sessionA:['อ่าน: Docker overview docs.docker.com/get-started','ศึกษา: Container vs VM — ต่างกันอย่างไร','อ่าน: Docker architecture (daemon, client, registry)','ดู: Docker Desktop installation guide'],
+   sessionB:['ติดตั้ง Docker Desktop บน OS ของตัวเอง','รัน: docker run hello-world','ลอง: docker run -it ubuntu bash แล้วพิมพ์คำสั่งใน container','ทดสอบ: docker ps -a และ docker images','เล่น: Play with Docker (labs.play-with-docker.com)'],
+   commands:`# ตรวจสอบ version\ndocker version\ndocker info\n\n# รัน container แรก\ndocker run hello-world\n\n# รัน Ubuntu interactively\ndocker run -it ubuntu bash\n\n# ดู containers ทั้งหมด\ndocker ps       # running\ndocker ps -a    # ทุก container รวม stopped\n\n# ดู images\ndocker images`,
+   resources:[
+     {n:'docs.docker.com/get-started',u:'https://docs.docker.com/get-started'},
+     {n:'labs.play-with-docker.com — ทดลองได้ทันที',u:'https://labs.play-with-docker.com'},
+     {n:'YT: TechWorld with Nana — Docker Crash Course',u:'https://youtu.be/3c-iBn73dDE'},
+   ],
+   checklist:['อธิบาย Docker architecture ได้ (Client → Daemon → Registry)','บอกความต่าง Container vs VM ได้อย่างน้อย 3 ข้อ','ติดตั้ง Docker Desktop สำเร็จ','รัน docker run hello-world ได้ output ถูกต้อง','เข้าไปใน Ubuntu container ด้วย -it bash ได้']},
+
+  // ─── W02 ──────────────────────────────
+  {id:'w02',num:2,title:'Images & Containers พื้นฐาน',phase:'Beginner',hours:4,
+   keyConcepts:['Image layers','Union filesystem','Container lifecycle','Tags','Docker Hub'],
+   objective:'จัดการ images และ containers ผ่าน CLI ได้คล่อง, เข้าใจความต่างระหว่าง image กับ container',
+   description:'เรียนรู้ lifecycle ของ container, การ pull/push image, ใช้ Docker Hub และคำสั่ง CLI พื้นฐาน',
+   intro:`<p>หลังจากรู้จัก Docker แล้ว สิ่งสำคัญต่อไปคือเข้าใจ <strong>Image</strong> และ <strong>Container</strong> อย่างถ่องแท้ ทั้งสองคือหัวใจของ Docker ทุกอย่างที่ทำใน Docker หมุนรอบสองคำนี้</p><p><strong>Image</strong> คือ "สูตร" หรือ blueprint ที่บอกว่า container ควรมีอะไรบ้าง — OS ไหน, มี software อะไร, copy code ไปไว้ที่ไหน Image เป็น read-only เปลี่ยนแปลงไม่ได้ ต้อง build ใหม่ถ้าต้องการเปลี่ยน โดย image ประกอบด้วย <strong>layers</strong> ซ้อนกัน ทำให้สามารถ share layers ร่วมกันระหว่าง images ได้</p><p><strong>Container</strong> คือ image ที่ถูก "ปลุกให้มีชีวิต" มี process จริงๆ รันอยู่ มี state ของตัวเอง จาก image เดียวสร้าง container ได้กี่ตัวก็ได้ ใน Week นี้เราจะเรียนรู้การจัดการ images และ containers ผ่าน CLI ให้คล่อง ตั้งแต่ pull, run, exec จนถึงการ cleanup</p>`,
+   notes:[
+     {t:'Image ประกอบด้วย <strong>layers</strong> ซ้อนกัน แต่ละ instruction ใน Dockerfile = 1 layer',
+      detail:'Docker ไม่ได้เก็บ image เป็นไฟล์เดียวใหญ่ๆ แต่แบ่งเป็น layers — แต่ละ layer คือ "snapshot" ของ filesystem หลังจาก run คำสั่งหนึ่งคำสั่ง ข้อดีคือถ้า layer ไม่เปลี่ยนแปลง Docker จะ reuse จาก cache แทนที่จะ build ใหม่ทุกครั้ง ประหยัดเวลามาก',
+      example:'FROM node:18-alpine   → Layer 1: OS + Node runtime\nWORKDIR /app          → Layer 2: สร้าง folder /app\nCOPY package.json .   → Layer 3: copy package.json\nRUN npm install       → Layer 4: ติดตั้ง packages\nCOPY . .              → Layer 5: copy source code\n\nเปลี่ยนแค่ source code → Layer 1-4 ใช้ cache, build แค่ Layer 5',exType:'code'},
+
+     {t:'<strong>Union Filesystem</strong> ทำให้หลาย containers share layers เดียวกันได้ — ประหยัด disk space มาก',
+      detail:'Union FS ทำให้ containers หลายตัวที่ใช้ image เดียวกัน อ่าน layer ร่วมกันได้ ไม่ต้องเก็บซ้ำ ถ้า container ต้องการ แก้ไขไฟล์ จะสร้าง copy ใหม่เฉพาะ container นั้น (Copy-on-Write) โดยไม่กระทบ container อื่น',
+      example:'nginx image = 50MB บน disk\n\nรัน 10 containers จาก nginx image:\n  ❌ ถ้าไม่มี Union FS: 10 × 50MB = 500MB\n  ✅ มี Union FS: 50MB (share) + เปลี่ยนแปลงเล็กน้อยของแต่ละตัว\n\nเหมือน Google Docs — ทุกคนอ่าน document เดียวกัน ไม่ต้องส่งไฟล์แยก',exType:'analogy'},
+
+     {t:'<strong>Container lifecycle</strong>: created → running → paused → stopped → removed',
+      detail:'Container มีสถานะชัดเจนตลอดชีวิต เหมือนสถานะของ app ใน smartphone ข้อสำคัญคือ "stopped" ≠ "removed" — container ที่ stop ยังอยู่บน disk พร้อม start ใหม่ได้ ต้องใช้ <code>docker rm</code> เพื่อลบออกจริงๆ',
+      example:'docker create nginx     → created  (มีอยู่แต่ยังไม่รัน)\ndocker start mynginx   → running  (ทำงานอยู่)\ndocker pause mynginx   → paused   (หยุดชั่วคราว เหมือน freeze)\ndocker unpause mynginx → running  (กลับมาทำงาน)\ndocker stop mynginx    → stopped  (หยุดแต่ยังอยู่บน disk)\ndocker start mynginx   → running  (start ใหม่ได้)\ndocker rm mynginx      → removed  (ลบทิ้ง ไม่มีแล้ว)',exType:'code'},
+
+     {t:'<strong>Tag format</strong>: <code>image:tag</code> เช่น <code>nginx:1.25-alpine</code> (ไม่ระบุ = <code>:latest</code> — อย่าใช้ใน production!)',
+      detail:'Tag บอก version ของ image — ถ้าไม่ระบุ Docker ใช้ <code>:latest</code> ซึ่งหมายถึง "version ล่าสุด ณ วันที่ pull" วันนี้ latest อาจเป็น v1.24 แต่พรุ่งนี้อาจเป็น v1.25 ที่มี breaking change ทำให้ production พัง ดังนั้นต้อง pin version ให้ชัดเจนเสมอ',
+      example:'nginx            # อันตราย = nginx:latest ไม่รู้ได้ว่า version ไหน\nnginx:latest     # เหมือนกัน อย่าใช้ใน production\nnginx:1.25       # ดีกว่า แต่ patch อาจเปลี่ยน\nnginx:1.25.3     # ✅ ดีที่สุด: pin ไว้ที่ exact version\nnginx:1.25-alpine  # ✅ version + เลือก base image เล็ก',exType:'code'},
+
+     {t:'<strong>Docker Hub</strong>: public registry หลัก — Official Images ผ่านการ verify จาก Docker',
+      detail:'Docker Hub เปรียบเหมือน App Store สำหรับ container images — Official Images (เช่น nginx, mysql, python) ผ่านการตรวจสอบจาก Docker ว่ามี best practice ครบ อัปเดตสม่ำเสมอ และ secure ส่วน Community Images คือ images จาก developer ทั่วไป ควรตรวจสอบก่อนใช้ใน production',
+      example:'Docker Hub = App Store / Play Store\n\nOfficial Images (แถบ DOCKER OFFICIAL IMAGE):\n  nginx, mysql, postgres, redis, python, node, ubuntu...\n  → ผ่าน verify ✓ อัปเดตสม่ำเสมอ ✓ best practice ✓\n\nCommunity Images:\n  username/image-name\n  → ควรดู stars, downloads, last updated ก่อนใช้',exType:'analogy'},
+   ],
+   table:{
+     head:['คำสั่ง','ทำอะไร'],
+     rows:[
+       ['docker pull nginx:alpine','ดึง image จาก Docker Hub'],
+       ['docker images','ดู images ทั้งหมดในเครื่อง'],
+       ['docker run -d -p 8080:80 nginx','รัน detached + map port'],
+       ['docker ps / docker ps -a','ดู containers (running/ทั้งหมด)'],
+       ['docker stop/start/restart <name>','จัดการ lifecycle'],
+       ['docker rm <name>','ลบ container (ต้อง stop ก่อน)'],
+       ['docker exec -it <name> bash','เข้า shell ใน container'],
+       ['docker logs -f <name>','ดู logs real-time'],
+     ]
+   },
+   sessionA:['อ่าน: Docker image layers concept','ศึกษา: Docker Hub — official images คืออะไร','อ่าน: Container lifecycle (created/running/stopped/removed)','ทำความเข้าใจ: docker pull vs run'],
+   sessionB:['Pull images: nginx, mysql:8.0, redis:alpine','รัน nginx แล้วเปิด browser ที่ localhost:8080','ฝึกทุกคำสั่ง: start/stop/restart/rm','ดู logs: docker logs -f my-nginx','เข้า shell: docker exec -it my-nginx bash'],
+   commands:`# Pull image\ndocker pull nginx:alpine\ndocker pull mysql:8.0\n\n# Run nginx (detach + port map)\ndocker run -d -p 8080:80 --name my-nginx nginx\n\n# ดู containers\ndocker ps\ndocker ps -a\n\n# Lifecycle\ndocker stop my-nginx\ndocker start my-nginx\ndocker restart my-nginx\n\n# เข้า shell\ndocker exec -it my-nginx bash\ndocker exec my-nginx ls /etc/nginx\n\n# Logs\ndocker logs my-nginx\ndocker logs -f --tail 50 my-nginx\n\n# ลบ\ndocker rm -f my-nginx\ndocker rmi nginx:alpine\n\n# Cleanup ทุกอย่างที่ไม่ใช้\ndocker system prune -a`,
+   resources:[
+     {n:'hub.docker.com',u:'https://hub.docker.com'},
+     {n:'Docker CLI Reference',u:'https://docs.docker.com/engine/reference/commandline'},
+     {n:'KodeKloud Docker Labs (free)',u:'https://kodekloud.com'},
+   ],
+   checklist:['อธิบาย image layers และ union filesystem ได้','pull nginx + mysql + redis จาก Docker Hub ได้','รัน nginx แล้วเปิด browser ดูได้','เข้าไป exec bash ใน running container ได้','ดู logs real-time ด้วย -f ได้']},
+
+  // ─── W03 ──────────────────────────────
+  {id:'w03',num:3,title:'เขียน Dockerfile',phase:'Beginner',hours:4,
+   keyConcepts:['FROM','RUN','COPY','ADD','CMD','ENTRYPOINT','EXPOSE','WORKDIR','ENV','ARG'],
+   objective:'เขียน Dockerfile สำหรับ Node.js หรือ Python app ได้, build image และ optimize size เบื้องต้น',
+   description:'เรียนรู้ Dockerfile instructions ทั้งหมด, สร้าง custom image สำหรับ web app, เข้าใจ layer caching',
+   intro:`<p><strong>Dockerfile</strong> คือไฟล์ text ธรรมดาที่บอก Docker ว่าต้องทำอะไรบ้างเพื่อสร้าง image ของเรา เหมือนสูตรอาหาร — บรรทัดแรกบอกว่าจะเริ่มจากวัตถุดิบอะไร (<code>FROM</code>), แล้วบอกขั้นตอนทีละบรรทัด (ติดตั้ง packages, copy code, ตั้ง config) จนได้ image สำเร็จรูปที่พร้อม run</p><p>ทุก instruction ใน Dockerfile สร้าง <strong>layer</strong> ใหม่ Docker จะ cache layers ที่ไม่เปลี่ยนแปลง ทำให้ build ครั้งต่อไปเร็วขึ้นมาก ลองนึกภาพ: ถ้า <code>npm install</code> อยู่หลัง <code>COPY . .</code> แค่แก้ไขโค้ด 1 บรรทัด npm ก็ต้องติดตั้ง packages ใหม่ทั้งหมด การจัดลำดับ instructions ให้ถูกต้องจึงสำคัญมาก</p><p>ใน Week นี้เราจะเขียน Dockerfile ตั้งแต่ต้น สร้าง custom image สำหรับ Node.js app และเรียนรู้ best practices เรื่อง layer caching, .dockerignore และความต่างของ CMD vs ENTRYPOINT</p>`,
+   notes:[
+     {t:'<strong>FROM</strong>: base image — ใช้ specific tag เช่น <code>node:18-alpine</code> ไม่ใช่ <code>latest</code> ใน production',
+      detail:'<code>FROM</code> คือบรรทัดแรกของทุก Dockerfile — บอกว่าเราจะเริ่มต้นจาก "พื้นฐาน" อะไร เหมือนเลือกวัตถุดิบทำอาหาร node:18-alpine = Node.js version 18 บน Alpine Linux (ตัวเล็กมาก) ถ้าใช้ :latest พรุ่งนี้อาจได้ Node 20 แล้ว app พัง',
+      example:'# ❌ อันตราย\nFROM node\nFROM node:latest\n\n# ✅ ปลอดภัย — pin version ชัดเจน\nFROM node:18-alpine\nFROM node:18.19.0-alpine3.19\n\n# อ่านอย่างไร:\n# node    = ชื่อ image\n# 18      = Node.js version 18\n# alpine  = base OS (Alpine Linux, ~5MB)',exType:'code'},
+
+     {t:'<strong>RUN</strong>: execute command ตอน build — แต่ละ RUN = 1 layer ใหม่ รวมเป็น 1 คำสั่งเมื่อทำได้',
+      detail:'<code>RUN</code> รันคำสั่งในช่วง build image เช่น ติดตั้ง package, compile code ข้อควรระวัง: แต่ละ RUN สร้าง 1 layer ใหม่ ถ้าแยก RUN หลายบรรทัด image จะใหญ่ขึ้นเรื่อยๆ แม้ว่า layer ต่อมาจะลบไฟล์ที่สร้างใน layer ก่อน เพราะ layer ก่อนยังอยู่!',
+      example:'# ❌ แยก RUN = 3 layers, image ใหญ่\nRUN apt-get update\nRUN apt-get install -y curl\nRUN rm -rf /var/lib/apt/lists/*\n\n# ✅ รวม RUN ด้วย && = 1 layer, image เล็กกว่า\nRUN apt-get update && \\\n    apt-get install -y curl && \\\n    rm -rf /var/lib/apt/lists/*',exType:'code'},
+
+     {t:'<strong>COPY vs ADD</strong>: ใช้ COPY เสมอ ยกเว้นต้องการ auto-extract .tar.gz',
+      detail:'<code>COPY</code> ทำแค่ copy files/folders จาก host เข้า container ตรงๆ ส่วน <code>ADD</code> ทำได้มากกว่า: auto-extract .tar.gz และ download จาก URL ได้ด้วย แต่ behavior ที่ "ฉลาด" เกินไปทำให้ยากต่อการ debug ทางปฏิบัติจึงใช้ COPY เสมอ และใช้ ADD เฉพาะเมื่อต้องการ extract tar',
+      example:'# ✅ ใช้ COPY สำหรับ copy ทั่วไป\nCOPY package.json ./\nCOPY src/ ./src/\nCOPY . .\n\n# ✅ ใช้ ADD เฉพาะเมื่อต้อง extract .tar.gz\nADD app.tar.gz /opt/\n# → auto-extract เป็น /opt/app/\n\n# ❌ อย่าใช้ ADD แบบนี้ (ใช้ curl แทน)\nADD https://example.com/file.txt /opt/',exType:'code'},
+
+     {t:'<strong>CMD vs ENTRYPOINT</strong>: CMD override ได้ง่าย (default args), ENTRYPOINT คือ main executable',
+      detail:'<strong>ENTRYPOINT</strong> คือ "main program" ที่รันเสมอ แก้ไขยาก ส่วน <strong>CMD</strong> คือ "default arguments" ที่ใส่ให้ ENTRYPOINT — override ได้ง่ายตอน docker run ลองนึกภาพ: ENTRYPOINT = เปิดโปรแกรม python, CMD = script ที่ให้รัน',
+      example:'# Pattern ที่ใช้บ่อยที่สุด\nENTRYPOINT ["node"]\nCMD ["server.js"]\n\n# docker run myapp          → node server.js   (default)\n# docker run myapp app.js   → node app.js      (override CMD)\n\n# ถ้าใช้แค่ CMD:\nCMD ["node", "server.js"]\n# docker run myapp           → node server.js\n# docker run myapp python    → python  (แทนทั้งหมด!)',exType:'code'},
+
+     {t:'<strong>Layer caching</strong>: วาง <code>COPY package.json</code> ก่อน <code>COPY . .</code> เพื่อ cache dependencies',
+      detail:'Docker caches layers — ถ้า layer ไม่เปลี่ยน build ครั้งต่อไปจะ skip layer นั้น ของ Node.js app: dependencies (node_modules) เปลี่ยนน้อยมาก แต่ source code เปลี่ยนทุกครั้ง ถ้า copy ทุกอย่างพร้อมกัน แค่แก้โค้ด 1 บรรทัด npm install ก็ต้องรันใหม่ทั้งหมด',
+      example:'# ❌ แย่: เปลี่ยน source code → npm install รันใหม่ทุกครั้ง\nCOPY . .\nRUN npm install\n\n# ✅ ดี: เปลี่ยน source code → ใช้ npm install จาก cache\nCOPY package*.json ./   ← copy เฉพาะ package.json ก่อน\nRUN npm install          ← cache ถ้า package.json ไม่เปลี่ยน\nCOPY . .                ← แล้วค่อย copy source code',exType:'code'},
+
+     {t:'<strong>.dockerignore</strong>: บอก Docker ว่าอะไรไม่ต้องส่ง เช่น node_modules, .git, *.log',
+      detail:'.dockerignore ทำงานเหมือน .gitignore แต่สำหรับ Docker — บอกว่าไฟล์/folder ไหนไม่ต้อง copy เข้า image ที่สำคัญที่สุดคือ node_modules (หนักมาก ไม่ควรเอาเข้า) และ .git (ข้อมูลที่ไม่ควร expose) ถ้าไม่มี .dockerignore Docker จะส่งทุกอย่างเข้าไป image จะใหญ่มาก',
+      example:'# .dockerignore\nnode_modules     # หนักมาก, install ใน container เองดีกว่า\n.git             # ประวัติ commit ไม่ควรอยู่ใน image\n*.log            # log files ไม่จำเป็น\n.env             # ไม่เคย! secrets ต้องไม่อยู่ใน image\n.DS_Store        # Mac metadata ไม่จำเป็น\ndist/            # build output (จะ build ใน Dockerfile)\nDockerfile       # ไม่จำเป็นต้อง copy Dockerfile เข้าไปด้วย',exType:'code'},
+   ],
+   table:{
+     head:['Instruction','ทำอะไร','ตัวอย่าง'],
+     rows:[
+       ['FROM','กำหนด base image','FROM node:18-alpine'],
+       ['WORKDIR','กำหนด working directory','WORKDIR /app'],
+       ['COPY','copy files จาก host','COPY package*.json ./'],
+       ['RUN','รัน command ตอน build','RUN npm ci'],
+       ['EXPOSE','ประกาศ port (documentation)','EXPOSE 3000'],
+       ['ENV','environment variable (runtime)','ENV PORT=3000'],
+       ['ARG','build-time variable','ARG NODE_ENV=production'],
+       ['CMD','default command (override ได้)','CMD ["node","server.js"]'],
+       ['ENTRYPOINT','main process','ENTRYPOINT ["node"]'],
+     ]
+   },
+   sessionA:['อ่าน: Dockerfile reference ทุก instruction docs.docker.com/engine/reference/builder','ศึกษา: Build context และ .dockerignore','อ่าน: Image layer caching — ทำงานอย่างไร','ดูตัวอย่าง: Official Dockerfiles บน GitHub (docker-library)'],
+   sessionB:['เขียน Dockerfile สำหรับ Node.js Express app','Build: docker build -t myapp:v1 .','ทดสอบ layer caching — เปลี่ยน code vs เปลี่ยน package.json','สร้าง .dockerignore ที่ถูกต้อง','ลอง multi-stage build เบื้องต้น'],
+   commands:`# Build image\ndocker build -t myapp:v1 .\ndocker build --no-cache -t myapp:v2 .\ndocker build --build-arg NODE_ENV=production -t myapp:prod .\n\n# ดู layers\ndocker history myapp:v1\ndocker inspect myapp:v1\n\n# รัน image ที่ build\ndocker run -p 3000:3000 myapp:v1\n\n# ─── Dockerfile ตัวอย่าง ───\n# FROM node:18-alpine\n# WORKDIR /app\n# COPY package*.json ./\n# RUN npm ci --only=production\n# COPY . .\n# EXPOSE 3000\n# CMD ["node", "server.js"]`,
+   resources:[
+     {n:'Dockerfile Reference',u:'https://docs.docker.com/engine/reference/builder'},
+     {n:'github.com/docker-library — official Dockerfiles',u:'https://github.com/docker-library'},
+     {n:'YT: Fireship — Docker in 100 seconds',u:'https://youtu.be/Gjnup-PuquQ'},
+   ],
+   checklist:['เขียน Dockerfile สำหรับ Node.js app ได้ตั้งแต่ต้น','เข้าใจ layer caching และวาง COPY ถูกลำดับ','Build image และ docker run ได้สำเร็จ','สร้าง .dockerignore ที่ครอบคลุม','อธิบายความต่าง CMD vs ENTRYPOINT ได้']},
+
+  // ─── W04 ──────────────────────────────
+  {id:'w04',num:4,title:'Networking & Volumes',phase:'Beginner',hours:4,
+   keyConcepts:['Bridge','Host','None','Overlay','Bind mount','Named volume','tmpfs','Port mapping'],
+   objective:'เชื่อมต่อ containers หากันได้, persist ข้อมูล database ด้วย volumes, debug network issues',
+   description:'เข้าใจ Docker network types, port mapping, bind mounts vs named volumes, การ persist ข้อมูล',
+   intro:`<p>Application จริงๆ ไม่ได้ทำงานคนเดียว — web server ต้องคุยกับ database, database ต้องเก็บข้อมูลอย่างถาวร, developer ต้องการแก้โค้ดแล้วเห็นผลทันที Docker มีระบบ <strong>Networking</strong> และ <strong>Volumes</strong> มาจัดการสิ่งเหล่านี้</p><p><strong>Networking</strong> กำหนดว่า containers คุยกันอย่างไรและเชื่อมต่อกับโลกภายนอกอย่างไร ด้วย custom bridge network containers สามารถหากันด้วยชื่อโดยไม่ต้องรู้ IP ส่วน port mapping เปิดให้ browser ของเราเข้าถึง service ใน container ได้</p><p><strong>Volumes</strong> แก้ปัญหาข้อมูลหายเมื่อ container ถูกลบ Named volume เหมาะสำหรับ production (database data ต้องอยู่รอด) ส่วน bind mount เหมาะสำหรับ development (แก้โค้ดบนเครื่อง container เห็นทันที) ใน Week นี้เราจะตั้ง network ให้ 2 containers คุยกัน และ persist ข้อมูล MySQL ด้วย volume</p>`,
+   notes:[
+     {t:'<strong>Bridge network</strong> (default): containers communicate ผ่าน virtual IP — ต้องใช้ <code>--link</code> หรือ custom network',
+      detail:'Bridge network คือ network เสมือน (virtual switch) ที่ Docker สร้างขึ้น — containers บน bridge เดียวกันจะได้ IP และคุยกันได้ แต่ default bridge มีข้อจำกัดคือต้องรู้ IP กันก่อน (IP เปลี่ยนได้เรื่อยๆ) ทางออกคือสร้าง custom bridge ที่มี DNS ให้คุยกันด้วยชื่อแทน',
+      example:'# Default bridge: ต้องรู้ IP (ไม่ดี)\ndocker run --name web nginx\ndocker run --name db mysql\n# web ต้องรู้ IP ของ db เช่น 172.17.0.3 → เปลี่ยนได้!\n\n# Custom bridge: คุยด้วยชื่อได้เลย (ดีกว่า)\ndocker network create mynet\ndocker run --network mynet --name web nginx\ndocker run --network mynet --name db mysql\n# web ping db ด้วยชื่อ "db" ได้เลย',exType:'code'},
+
+     {t:'<strong>Custom bridge</strong>: containers resolve กันด้วย container name ด้วย built-in DNS — แนะนำเสมอ',
+      detail:'เมื่อสร้าง custom bridge network Docker จะเปิด DNS server อัตโนมัติ — containers สามารถหาเพื่อนโดยใช้ชื่อ container แทน IP ทำให้ config ไม่ต้อง hardcode IP และ container restart ได้ IP ใหม่ก็ไม่มีปัญหา',
+      example:'สร้าง network และรัน containers:\n  docker network create app-net\n  docker run -d --network app-net --name postgres postgres:16\n  docker run -d --network app-net --name backend myapi\n\nใน backend app เชื่อมต่อ database:\n  DB_HOST=postgres  # ใช้ชื่อ container ได้เลย!\n  DB_PORT=5432\n\n→ Docker DNS แปลง "postgres" → IP อัตโนมัติ\n→ restart postgres ได้ IP ใหม่ก็ไม่มีปัญหา',exType:'code'},
+
+     {t:'<strong>Port mapping</strong>: <code>-p host:container</code> เช่น <code>-p 8080:80</code> เปิด port 80 บน container ผ่าน port 8080 บน host',
+      detail:'Container อยู่ใน network แยก ภายนอก (browser, curl) เข้าไม่ถึงโดยตรง Port mapping (-p) เป็นเหมือนการเปิด "ช่องทาง" จาก host เข้าไปหา container — รูปแบบคือ <code>-p PORT_บน_HOST:PORT_บน_CONTAINER</code>',
+      example:'docker run -d -p 8080:80 nginx\n\nอ่านว่า:\n  port 8080 (host ของเรา) → port 80 (ใน nginx container)\n\nเข้าผ่าน browser: http://localhost:8080\n\nตัวอย่างอื่น:\n  -p 3000:3000   # Node app\n  -p 5432:5432   # PostgreSQL\n  -p 6379:6379   # Redis\n  -p 3306:3306   # MySQL\n  -p 9090:80     # nginx บน port 9090 ของ host',exType:'code'},
+
+     {t:'<strong>Named volume</strong>: managed โดย Docker, persist แม้ container ลบ — ใช้กับ database เสมอ',
+      detail:'Named volume คือพื้นที่จัดเก็บข้อมูลที่ Docker บริหารให้เอง อยู่ที่ /var/lib/docker/volumes/ บน host ข้อดีคือ: ลบ container ไป data ยังอยู่, สร้าง container ใหม่ attach volume เดิม, ไม่ขึ้นกับ path บน host (portable)',
+      example:'# สร้าง named volume และใช้กับ MySQL\ndocker volume create dbdata\ndocker run -d \\\n  -v dbdata:/var/lib/mysql \\\n  --name db mysql:8.0\n\n# ลบ container ออก (data ยังอยู่!)\ndocker rm -f db\n\n# สร้าง container ใหม่ + attach volume เดิม\ndocker run -d \\\n  -v dbdata:/var/lib/mysql \\\n  --name db-new mysql:8.0\n# → ข้อมูลทั้งหมดยังอยู่ครบ!',exType:'code'},
+
+     {t:'<strong>Bind mount</strong>: map path บน host เข้า container — เหมาะสำหรับ development (sync code live)',
+      detail:'Bind mount map folder จริงบนเครื่องเข้าไปใน container — ทำให้เห็น file เปลี่ยนแปลงแบบ real-time ทั้งสองฝั่ง เหมาะมากสำหรับ development เพราะแก้ code บนเครื่อง เห็นผลใน container ทันที แต่ไม่เหมาะ production เพราะขึ้นกับ path เฉพาะของ host',
+      example:'# Development: sync code เข้า container\ndocker run -d \\\n  -v $(pwd)/src:/app/src \\\n  -p 3000:3000 \\\n  myapp:dev\n\n# แก้ไข src/index.js บนเครื่อง\n# → container เห็น change ทันที (hot reload!)\n# → ไม่ต้อง rebuild image ทุกครั้ง\n\nNamed volume vs Bind mount:\n  Named volume → Production, Database\n  Bind mount   → Development, live code sync',exType:'code'},
+   ],
+   table:{
+     head:['','Named Volume','Bind Mount'],
+     rows:[
+       ['Location','Docker managed','Path บน host'],
+       ['Portable','✓ ย้ายง่าย','✗ ขึ้นกับ host path'],
+       ['Performance','ดีกว่า','ช้ากว่าบน Mac/Win'],
+       ['เหมาะสำหรับ','Production, DB','Development'],
+       ['สร้างด้วย','-v name:/path','--mount type=bind,...'],
+     ]
+   },
+   sessionA:['อ่าน: Docker network types (bridge/host/none/overlay)','ศึกษา: Bind mounts vs Named volumes vs tmpfs','อ่าน: How DNS works in Docker custom network','ทำความเข้าใจ: port mapping -p 8080:80'],
+   sessionB:['สร้าง custom bridge network','รัน db + web ใน network เดียวกัน ให้ web ping db ด้วยชื่อ','ทดสอบ named volume กับ MySQL — ลบ container แล้วดูว่าข้อมูลยังอยู่','Inspect: docker network inspect, docker volume inspect','ทดสอบ bind mount สำหรับ dev (แก้ไฟล์แล้วเห็น change ทันที)'],
+   commands:`# Network\ndocker network create mynet\ndocker network ls\ndocker network inspect mynet\n\n# รัน containers ใน custom network\ndocker run -d --network mynet --name db -e MYSQL_ROOT_PASSWORD=secret mysql:8.0\ndocker run -d --network mynet --name web nginx\n\n# web ping db ด้วยชื่อได้เลย\ndocker exec web ping db\n\n# Port mapping\ndocker run -d -p 8080:80 nginx\n# เปิด browser: http://localhost:8080\n\n# Named volume\ndocker volume create mydata\ndocker run -v mydata:/var/lib/mysql mysql:8.0\ndocker volume ls\ndocker volume inspect mydata\n\n# Cleanup\ndocker volume prune\ndocker network prune`,
+   resources:[
+     {n:'Docker Networking',u:'https://docs.docker.com/network'},
+     {n:'Docker Storage',u:'https://docs.docker.com/storage'},
+     {n:'YT: NetworkChuck — Docker Networking',u:'https://youtu.be/bKFMS5C4CG0'},
+   ],
+   checklist:['อธิบาย bridge, host, none network ได้','สร้าง custom bridge network ให้ 2 containers คุยกันด้วยชื่อได้','ใช้ named volume กับ MySQL และ data ยัง persist หลัง rm container','บอกความต่าง volume กับ bind mount ได้','ดู network และ volume ด้วย inspect ได้']},
+
+  // ─── W05 ──────────────────────────────
+  {id:'w05',num:5,title:'Docker Compose',phase:'Intermediate',hours:4,
+   keyConcepts:['services','networks','volumes','depends_on','healthcheck','env_file','override'],
+   objective:'รัน full-stack app (web + db + cache) ด้วยไฟล์เดียว, ใช้ depends_on และ health checks ได้',
+   description:'สร้าง multi-container application ด้วย compose.yml, จัดการ services/networks/volumes พร้อมกัน',
+   intro:`<p>ลองนึกภาพ app จริงๆ: frontend + backend + MySQL + Redis = 4 containers ที่ต้องรันพร้อมกัน มี network เชื่อมถึงกัน มี volume สำหรับ database ถ้าต้องพิมพ์ <code>docker run</code> แยกทีละตัวพร้อม options ยาวๆ จะ error ได้ง่ายและ maintain ยากมาก</p><p><strong>Docker Compose</strong> แก้ปัญหานี้ด้วยการให้เราเขียนทุกอย่างใน <code>compose.yml</code> ไฟล์เดียว — กำหนด services, networks, volumes, environment variables ทั้งหมด แล้ว start ทั้ง stack ด้วย <code>docker compose up -d</code> คำสั่งเดียว</p><p>Compose ยังจัดการ dependency ให้ด้วย เช่นรอให้ database พร้อมก่อน start web server แต่ต้องใช้ <strong>healthcheck</strong> ร่วมด้วย เพราะ "container started" ≠ "service ready" ใน Week นี้เราจะสร้าง full-stack stack ครบทุก service พร้อม health checks ที่ถูกต้อง</p>`,
+   notes:[
+     {t:'Docker Compose ให้ define ทุก service ใน <strong>compose.yml</strong> ไฟล์เดียว แทน docker run หลายคำสั่ง',
+      detail:'ลองนึกถึง app ทั่วไป: web server + database + cache = 3 containers ถ้าไม่มี Compose ต้องรัน docker run 3 ครั้ง จำ option ทุกอย่าง ทำ network เอง Compose แก้ปัญหานี้ด้วยไฟล์เดียว แล้ว docker compose up ก็ขึ้นทั้ง stack',
+      example:'# แทนที่จะพิมพ์ 3 คำสั่งนี้:\ndocker run -d -p 8080:80 --network mynet --name web nginx\ndocker run -d --network mynet --name db -e MYSQL_ROOT_PASSWORD=secret mysql:8.0\ndocker run -d --network mynet --name cache redis:alpine\n\n# ใช้ compose.yml แล้วพิมพ์แค่:\ndocker compose up -d\n\n# 1 คำสั่ง ขึ้นทุก services พร้อมกัน!',exType:'code'},
+
+     {t:'<strong>Services ใน Compose</strong> อยู่ใน default network เดียวกันและ resolve กันด้วยชื่อ service ได้ทันที',
+      detail:'Compose สร้าง network อัตโนมัติและให้ทุก service อยู่ใน network เดียวกัน โดย services คุยกันด้วยชื่อ service (ชื่อใน compose.yml) ได้เลย ไม่ต้อง config network เพิ่มเติม',
+      example:'services:\n  web:\n    image: myapp\n    environment:\n      DB_HOST: db       ← ใช้ชื่อ service "db" ได้เลย!\n      CACHE_HOST: cache ← ใช้ชื่อ service "cache" ได้เลย!\n  db:\n    image: mysql:8.0\n  cache:\n    image: redis:alpine\n\n# Docker Compose สร้าง network อัตโนมัติ\n# web → db, cache ด้วยชื่อ service ทันที',exType:'code'},
+
+     {t:'<strong>depends_on</strong> รอให้ service <em>start</em> เท่านั้น ไม่ใช่ <em>ready</em> — ต้องใช้ healthcheck ร่วมเสมอ',
+      detail:'depends_on บอก Compose ว่า start service ไหนก่อน แต่ "start" ≠ "ready" — MySQL ใช้เวลา 10-30 วินาทีกว่าจะรับ connection แม้ container จะ start แล้ว ถ้า web เชื่อมต่อ db ทันที จะ error ต้องใช้ healthcheck ร่วมเพื่อรอให้ db "พร้อมรับ connection จริงๆ"',
+      example:'services:\n  web:\n    image: myapp\n    depends_on:\n      db:\n        condition: service_healthy  # รอจน db healthy!\n  db:\n    image: mysql:8.0\n    healthcheck:\n      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]\n      interval: 10s\n      timeout: 5s\n      retries: 5\n      start_period: 30s  # รอ 30s ก่อนเริ่ม health check',exType:'code'},
+
+     {t:'<strong>.env file</strong> ใน directory เดียวกับ compose.yml จะถูก auto-load — เหมาะสำหรับแยก config',
+      detail:'.env file ช่วยแยก configuration ออกจาก code — ไม่ต้อง hardcode password หรือ config ใน compose.yml ที่จะ commit ขึ้น git Docker Compose จะ auto-load .env file ที่อยู่ folder เดียวกันโดยอัตโนมัติ',
+      example:'# .env (อย่า commit ขึ้น git!)\nDB_PASSWORD=mysecretpassword\nDB_NAME=myapp_prod\nREDIS_PORT=6379\n\n# compose.yml\nservices:\n  db:\n    image: mysql:8.0\n    environment:\n      MYSQL_ROOT_PASSWORD: ${DB_PASSWORD}\n      MYSQL_DATABASE: ${DB_NAME}\n\n# .gitignore\n.env\n.env.local\n.env.production',exType:'code'},
+
+     {t:'<strong>compose.override.yml</strong> ถูก merge อัตโนมัติ — ใช้แยก config dev vs prod ได้สะดวก',
+      detail:'Compose อ่าน compose.yml เป็น base แล้ว merge กับ compose.override.yml อัตโนมัติ (ถ้ามี) ทำให้แยก config dev/prod ได้สะดวก — dev override มี hot-reload, volume mount / prod override มี resource limits, restart policy',
+      example:'# compose.yml (base - ใช้ทั้ง dev และ prod)\nservices:\n  web:\n    image: myapp\n    ports: ["3000:3000"]\n\n# compose.override.yml (auto-merge สำหรับ dev)\nservices:\n  web:\n    volumes:\n      - ./src:/app/src  # live code sync\n    environment:\n      NODE_ENV: development\n\n# compose.prod.yml (เรียกเองสำหรับ production)\n# docker compose -f compose.yml -f compose.prod.yml up',exType:'code'},
+   ],
+   table:{
+     head:['คำสั่ง','ทำอะไร'],
+     rows:[
+       ['docker compose up -d','เริ่มทุก services (detached)'],
+       ['docker compose down','หยุด + ลบ containers'],
+       ['docker compose down -v','หยุด + ลบ containers + volumes'],
+       ['docker compose logs -f web','ดู logs real-time เฉพาะ service'],
+       ['docker compose ps','ดูสถานะ services'],
+       ['docker compose exec web bash','เข้า shell ใน service'],
+       ['docker compose up --scale web=3','scale service'],
+       ['docker compose build','rebuild images'],
+     ]
+   },
+   sessionA:['อ่าน: Docker Compose file reference v3','ศึกษา: services, networks, volumes ใน Compose','อ่าน: depends_on vs healthcheck — ต่างกันอย่างไร','ดูตัวอย่าง: github.com/docker/awesome-compose'],
+   sessionB:['เขียน compose.yml สำหรับ WordPress + MySQL','ทดสอบ: docker compose up -d / down / logs','เพิ่ม Redis เป็น cache layer','ลอง scale: docker compose up --scale web=3','ทำ .env file แยก config ออก'],
+   commands:`# เริ่ม / หยุด\ndocker compose up -d\ndocker compose down -v\n\n# Monitor\ndocker compose logs -f web\ndocker compose ps\ndocker compose top\n\n# Exec\ndocker compose exec web bash\ndocker compose exec db mysql -u root -p\n\n# Scale\ndocker compose up --scale web=3 -d\n\n# Build + Pull\ndocker compose build --no-cache\ndocker compose pull\n\n# ─── compose.yml ตัวอย่าง ───\n# services:\n#   web:\n#     image: wordpress\n#     ports: ["8080:80"]\n#     depends_on:\n#       db:\n#         condition: service_healthy\n#   db:\n#     image: mysql:8.0\n#     environment:\n#       MYSQL_ROOT_PASSWORD: secret\n#     volumes:\n#       - dbdata:/var/lib/mysql\n#     healthcheck:\n#       test: ["CMD","mysqladmin","ping","-h","localhost"]\n#       interval: 10s\n#       timeout: 5s\n#       retries: 5\n# volumes:\n#   dbdata:`,
+   resources:[
+     {n:'Compose File Reference',u:'https://docs.docker.com/compose/compose-file'},
+     {n:'github.com/docker/awesome-compose',u:'https://github.com/docker/awesome-compose'},
+     {n:'YT: TechWorld — Docker Compose Tutorial',u:'https://youtu.be/DM65_JyGxCo'},
+   ],
+   checklist:['เขียน compose.yml สำหรับ 3 services ได้ (web + db + cache)','ใช้ depends_on กับ healthcheck condition: service_healthy ได้','แยก config ออกเป็น .env file','Scale service ด้วย --scale ได้','อธิบาย depends_on vs healthcheck ได้']},
+
+  // ─── W06 ──────────────────────────────
+  {id:'w06',num:6,title:'Best Practices & Optimization',phase:'Intermediate',hours:4,
+   keyConcepts:['Multi-stage','Alpine','Distroless','Non-root','Layer optimization','dive'],
+   objective:'ลดขนาด image ได้ >50%, สร้าง non-root container, เขียน Dockerfile ที่ production-ready',
+   description:'Multi-stage builds, .dockerignore, ลดขนาด image, security สำหรับ production',
+   intro:`<p>Image ที่ใหญ่เกินไปมีปัญหาหลายอย่าง: pull ช้า, เสี่ยงต่อ security vulnerabilities (ยิ่งมี tools เยอะยิ่งมีพื้นที่ attack มาก) และเปลือง storage ทั้งบน registry และ server ใน Week นี้เราจะเรียนเทคนิคที่ลดขนาด image ได้อย่างน่าทึ่ง — Node.js app จาก 1GB เหลือ 150MB ได้จริง</p><p>เทคนิคสำคัญที่สุดคือ <strong>Multi-stage build</strong> แนวคิดคือแยก "สภาพแวดล้อมสำหรับ build" ออกจาก "สภาพแวดล้อม runtime" — ใช้ Node.js เต็มตัว compile TypeScript แล้ว copy แค่ JavaScript ที่ได้ออกมาใส่ Alpine image เล็กๆ โดยทิ้ง compiler, test tools และ dev dependencies ทั้งหมดไว้</p><p>นอกจากขนาดแล้ว การสร้าง <strong>non-root user</strong> ลด security risk ได้มากเช่นกัน — container ที่รันด้วย root ถ้าถูก compromise จะมีสิทธิ์สูงมาก ใน Week นี้เราจะวัดขนาดจริง ปรับใช้ Alpine/Distroless และ harden Dockerfile ให้ production-ready</p>`,
+   notes:[
+     {t:'<strong>Multi-stage build</strong>: ใช้หลาย FROM ใน Dockerfile เดียว — แยก build environment กับ runtime ทำให้ image เล็กมาก',
+      detail:'Multi-stage build แก้ปัญหา image ใหญ่เกินความจำเป็น — ตอน build ต้องมี compiler, dev tools, test frameworks แต่ตอน run ต้องการแค่ binary หรือ compiled output ด้วย multi-stage เราใช้ stage แรก build แล้ว copy แค่ผลลัพธ์ไปยัง stage สุดท้ายที่ clean และเล็ก',
+      example:'# Stage 1: Builder (มีทุกอย่าง แต่ไม่ถูก ship)\nFROM node:18 AS builder\nWORKDIR /app\nCOPY package*.json ./\nRUN npm ci                    # ติดตั้ง dependencies ทั้งหมด\nCOPY . .\nRUN npm run build             # compile TypeScript → JavaScript\n\n# Stage 2: Runtime (เล็กและสะอาด)\nFROM node:18-alpine\nWORKDIR /app\nCOPY --from=builder /app/dist ./dist\nCOPY --from=builder /app/node_modules ./node_modules\nCMD ["node", "dist/index.js"]\n# ขนาดลด: 1GB → ~150MB',exType:'code'},
+
+     {t:'<strong>Alpine Linux</strong>: ~5MB (vs ubuntu ~72MB) แต่ใช้ musl libc อาจมี compatibility issue กับบาง C extension',
+      detail:'Alpine Linux คือ Linux distribution ขนาดจิ๋ว (~5MB) ที่ตัดทุกอย่างที่ไม่จำเป็นออก เหมาะมากสำหรับ base image ของ Docker แต่ข้อควรระวังคือใช้ musl libc แทน glibc ทำให้ C extensions บางตัว (เช่น ไฟล์ .so บางตัว, numpy รุ่นเก่า) อาจทำงานผิดปกติ',
+      example:'# ขนาดเปรียบเทียบ base images:\nubuntu:22.04      → ~72 MB\ndebian:12-slim    → ~74 MB\nalpine:3.19       → ~5 MB  (เล็กกว่า 14 เท่า!)\nnode:18           → ~1 GB  (รวม tools)\nnode:18-alpine    → ~130 MB\n\n# ถ้าเจอ compatibility issue:\n# ลอง debian:slim แทน alpine ก่อน\nFROM node:18-slim  # ~240MB แต่ใช้ glibc ปกติ',exType:'code'},
+
+     {t:'<strong>Distroless</strong>: Google image มีแค่ runtime ไม่มี shell — ปลอดภัยสุด เหมาะ production',
+      detail:'Distroless images จาก Google มีแค่ runtime ที่ app ต้องการ ไม่มี shell (bash/sh), ไม่มี package manager, ไม่มี tools ใดๆ ทำให้ถ้า attacker เข้า container มาได้ ก็ทำอะไรไม่ได้มาก เหมาะมากสำหรับ production แต่ debug ยากเพราะไม่มี shell',
+      example:'# ใช้ distroless ใน final stage\nFROM node:18 AS builder\n# ... build steps ...\n\nFROM gcr.io/distroless/nodejs18-debian12\nCOPY --from=builder /app/dist /app\nCMD ["/app/index.js"]\n\n# ข้อดี: ปลอดภัยสุด, เล็กมาก\n# ข้อเสีย: debug ยาก (ไม่มี bash)\n# เทคนิค debug: ใช้ docker cp ดึง file ออกมาดู',exType:'code'},
+
+     {t:'<strong>Non-root user</strong>: สร้าง user ด้วย <code>RUN adduser</code> แล้ว <code>USER appuser</code> ลด attack surface',
+      detail:'By default container รัน process ในฐานะ root (UID 0) ถ้า app ถูก compromise attacker จะมีสิทธิ์ root ภายใน container ซึ่งอาจเป็นอันตราย การสร้าง user ที่ไม่ใช่ root และสั่งให้ process รันด้วย user นั้น ลดความเสียหายที่อาจเกิดขึ้นได้มาก',
+      example:'FROM node:18-alpine\n\n# สร้าง group และ user ที่ไม่ใช่ root\nRUN addgroup -S appgroup && \\\n    adduser -S appuser -G appgroup\n\nWORKDIR /app\nCOPY --chown=appuser:appgroup . .\nRUN npm ci --only=production\n\n# สั่งให้รันด้วย user appuser (ไม่ใช่ root!)\nUSER appuser\n\nCMD ["node", "server.js"]\n\n# ตรวจสอบ:\n# docker exec myapp whoami → appuser (ไม่ใช่ root)',exType:'code'},
+
+     {t:'<strong>Layer optimization</strong>: รวม RUN commands ด้วย <code>&&</code> และ <code>rm -rf /var/lib/apt/lists/*</code> ใน same layer',
+      detail:'เวลา apt-get update ดาวน์โหลด package list (~30MB) ถ้า clean ใน RUN คนละบรรทัด 30MB นั้นจะอยู่ใน layer ก่อนหน้าตลอดไป ทั้งๆ ที่ไม่ต้องการ การรวมทุกอย่างไว้ใน RUN เดียวทำให้ cleanup อยู่ใน layer เดียวกัน image จึงเล็กลงจริงๆ',
+      example:'# ❌ แย่: cleanup อยู่คนละ layer ไม่ช่วยลดขนาด\nRUN apt-get update\nRUN apt-get install -y curl wget\nRUN rm -rf /var/lib/apt/lists/*\n\n# ✅ ดี: ทุกอย่างใน RUN เดียว cleanup ได้จริง\nRUN apt-get update && \\\n    apt-get install -y --no-install-recommends \\\n      curl \\\n      wget && \\\n    rm -rf /var/lib/apt/lists/*\n\n# --no-install-recommends: ไม่ติดตั้ง optional packages',exType:'code'},
+   ],
+   table:{
+     head:['Base Image','ขนาด','ข้อดี','ข้อระวัง'],
+     rows:[
+       ['ubuntu:22.04','~72 MB','tools ครบ','ใหญ่'],
+       ['debian:slim','~74 MB','compatibility ดี','ยังใหญ่'],
+       ['alpine:3.19','~5 MB','เล็กมาก','musl libc'],
+       ['distroless','~2 MB','ปลอดภัยสุด','ไม่มี shell'],
+       ['scratch','0 MB','เล็กสุด','static binary เท่านั้น'],
+     ]
+   },
+   sessionA:['อ่าน: Multi-stage builds docs.docker.com/build/building/multi-stage','ศึกษา: Docker image best practices (official)','อ่าน: Non-root user ใน container — ทำไมสำคัญ','อ่าน: COPY vs ADD'],
+   sessionB:['เขียน multi-stage build สำหรับ Node.js','วัดขนาด: docker images ก่อนและหลัง','สร้าง non-root user ใน Dockerfile','ติดตั้ง dive แล้ววิเคราะห์ image layers','เปรียบเทียบ alpine vs distroless'],
+   commands:`# Build และดูขนาด\ndocker build -t myapp:v1 .\ndocker images myapp\n\n# วิเคราะห์ layers\ndocker history myapp:v1\ndive myapp:v1\n\n# ─── Multi-stage Dockerfile ───\n# FROM node:18 AS builder\n# WORKDIR /app\n# COPY package*.json ./\n# RUN npm ci\n# COPY . .\n# RUN npm run build\n#\n# FROM node:18-alpine\n# RUN addgroup -S app && adduser -S app -G app\n# WORKDIR /app\n# COPY --from=builder --chown=app:app /app/dist ./dist\n# COPY --from=builder /app/node_modules ./node_modules\n# USER app\n# EXPOSE 3000\n# CMD ["node", "dist/index.js"]`,
+   resources:[
+     {n:'Docker Best Practices',u:'https://docs.docker.com/develop/dev-best-practices'},
+     {n:'Multi-stage Builds',u:'https://docs.docker.com/build/building/multi-stage'},
+     {n:'dive — image layer analyzer',u:'https://github.com/wagoodman/dive'},
+   ],
+   checklist:['เขียน multi-stage Dockerfile ได้','ลดขนาด image ได้อย่างน้อย 50%','สร้าง non-root user ใน Dockerfile','รวม RUN commands ได้ถูกต้อง','อธิบาย Alpine vs Distroless vs Scratch ได้']},
+
+  // ─── W07 ──────────────────────────────
+  {id:'w07',num:7,title:'Environment & Config Management',phase:'Intermediate',hours:4,
+   keyConcepts:['ENV','ARG','.env','Docker Secrets','12-factor','HEALTHCHECK'],
+   objective:'จัดการ config และ secrets ได้อย่างปลอดภัย, แยก config ออกจาก code ตาม 12-factor',
+   description:'ENV vs ARG, .env files, Docker secrets, config management patterns สำหรับ 12-factor app',
+   intro:`<p>Application ที่ดีต้องรันได้ในหลาย environment — dev, staging, production — โดยใช้ image เดียวกัน ไม่ต้อง rebuild ทำได้โดยแยก configuration ออกจาก code และรับค่าผ่าน environment variables ตาม <strong>12-factor app methodology</strong> ซึ่งเป็น best practice ที่ industry ยอมรับกว้างขวาง</p><p>ข้อผิดพลาดที่พบบ่อยและอันตรายมากคือ hardcode passwords, API keys หรือ database credentials ลงใน Dockerfile หรือ commit ขึ้น git repository — ข้อมูลนั้นจะอยู่ใน git history ตลอดไปและอาจรั่วออกสู่สาธารณะได้ แม้จะลบในภายหลัง</p><p>ใน Week นี้เราจะเรียนรู้ความแตกต่างระหว่าง <code>ENV</code> กับ <code>ARG</code> อย่างละเอียด, ใช้ <code>.env</code> files เพื่อแยก config, และจัดการ secrets อย่างปลอดภัยที่สุดด้วย Docker Secrets ใน Swarm mode</p>`,
+   notes:[
+     {t:'<strong>ENV</strong>: available ทั้ง build-time และ runtime เห็นได้ใน <code>docker inspect</code>',
+      detail:'ENV กำหนด environment variables ที่ process ใน container อ่านได้ตอน run — เหมาะสำหรับ config ทั่วไปอย่าง PORT, NODE_ENV, timezone ที่ไม่ใช่ secrets เพราะใครก็ดูได้ด้วย docker inspect',
+      example:'# Dockerfile\nENV PORT=3000\nENV NODE_ENV=production\nENV TZ=Asia/Bangkok\n\n# Override ตอนรัน container:\ndocker run -e PORT=8080 -e NODE_ENV=staging myapp\n\n# ดูค่า ENV ที่ set ไว้:\ndocker inspect myapp | grep -A10 "Env"\n# → ทุกคนที่มี docker access เห็นได้!',exType:'code'},
+
+     {t:'<strong>ARG</strong>: build-time เท่านั้น ไม่ available ตอน runtime (แต่ยังเห็นใน <code>docker history</code>!)',
+      detail:'ARG คือ variable ที่ใช้ได้แค่ตอน docker build ไม่ส่งต่อเข้า container ตอน run เหมาะสำหรับ parameterize build เช่น ระบุ version, build target แต่ข้อควรระวัง: ยังเห็นได้ใน docker history! ดังนั้นไม่ควรใส่ password หรือ secret ใน ARG',
+      example:'# Dockerfile\nARG NODE_VERSION=18\nARG BUILD_DATE\nFROM node:${NODE_VERSION}-alpine\nLABEL build-date=${BUILD_DATE}\n\n# ตอน build:\ndocker build \\\n  --build-arg NODE_VERSION=20 \\\n  --build-arg BUILD_DATE=$(date) \\\n  -t myapp .\n\n# ARG ไม่มีใน runtime:\ndocker run myapp printenv NODE_VERSION\n# → (ว่างเปล่า)',exType:'code'},
+
+     {t:'<strong>12-factor app</strong>: store config ใน environment — ไม่ hardcode ใน code หรือ image เด็ดขาด',
+      detail:'12-factor app คือ methodology การเขียน app ที่ scale ได้ Factor III บอกว่า config ทั้งหมดควรมาจาก environment variables ไม่ใช่ hardcode ใน code หรือ config file ที่ commit ขึ้น git เพราะ config เปลี่ยนระหว่าง dev/staging/prod แต่ code เดียวกัน',
+      example:'# ❌ อย่าทำ: hardcode ใน code\nconst db = new DB("mysql://root:password@localhost/mydb")\n\n# ❌ อย่าทำ: config file ใน git\n// config.json: {"db_password": "secret123"}\n\n# ✅ ถูกต้อง: อ่านจาก environment\nconst db = new DB(process.env.DATABASE_URL)\n# จาก .env สำหรับ dev\n# จาก K8s Secret / Docker Secret สำหรับ prod',exType:'code'},
+
+     {t:'<strong>Docker secrets</strong>: encrypted, mount เป็นไฟล์ที่ <code>/run/secrets/</code> — ปลอดภัยสุดใน Swarm',
+      detail:'Docker Secrets เป็นวิธีที่ปลอดภัยที่สุดสำหรับ sensitive data ใน Docker Swarm — secret ถูก encrypt บน disk และระหว่าง transmission ถูก mount เป็นไฟล์ใน /run/secrets/ ซึ่ง process ต้องอ่านเอง ไม่เปิดเผยผ่าน docker inspect หรือ environment',
+      example:'# สร้าง secret จาก stdin\necho "mysecretpassword" | docker secret create db_password -\n\n# ดู secrets (ไม่เห็นค่า!)\ndocker secret ls\n\n# compose.yml สำหรับ Swarm\nservices:\n  app:\n    secrets:\n      - db_password\nsecrets:\n  db_password:\n    external: true\n\n# ใน app อ่าน secret:\nconst password = fs.readFileSync("/run/secrets/db_password", "utf8")',exType:'code'},
+
+     {t:'<strong>อย่าใส่ secrets ใน ENV หรือ ARG</strong>: เห็นได้ใน <code>docker history</code> และ <code>docker inspect</code>',
+      detail:'นี่คือข้อผิดพลาดที่พบบ่อยมาก — ใส่ password หรือ API key ลงใน Dockerfile ด้วย ENV หรือ ARG แม้จะ remove ใน layer ต่อมา ค่านั้นก็ยังอยู่ใน image history ตลอดไป ใครที่ pull image ไปได้ก็รู้ secret ด้วย',
+      example:'# ❌ อันตรายมาก! อย่าทำ\nFROM node:18\nARG DB_PASSWORD=secret123      # เห็นใน docker history!\nENV API_KEY=sk-prod-key-12345  # เห็นใน docker inspect!\n\n# ✅ ส่ง secrets ตอน runtime เท่านั้น\ndocker run \\\n  -e DB_PASSWORD=$DB_PASSWORD \\\n  --secret db_pass \\\n  myapp\n# อ่านค่าจาก environment หรือ /run/secrets/',exType:'code'},
+   ],
+   table:{
+     head:['','ENV','ARG'],
+     rows:[
+       ['Available ตอน build','✓','✓'],
+       ['Available ตอน runtime','✓','✗'],
+       ['เห็นใน docker inspect','✓','✗'],
+       ['เห็นใน docker history','✓','✓'],
+       ['Override ตอน run','docker run -e','✗'],
+       ['Override ตอน build','✗','--build-arg'],
+     ]
+   },
+   sessionA:['อ่าน: ENV vs ARG — ต่างกันอย่างไร','ศึกษา: 12factor.net โดยเฉพาะ factor III และ XI','อ่าน: Docker secrets documentation','ทำความเข้าใจ: config management patterns'],
+   sessionB:['ทดสอบ ENV ใน Dockerfile vs docker run -e','สร้าง .env file และใช้กับ Compose','ลอง Docker secrets ใน Swarm mode','ตั้งค่า config ที่ต่างกันสำหรับ dev/staging/prod','ทำ HEALTHCHECK ด้วย curl'],
+   commands:'# ENV และ ARG\ndocker build --build-arg NODE_ENV=production .\ndocker run -e PORT=8080 -e NODE_ENV=staging myapp\ndocker inspect myapp | grep -A5 Env\n\n# Docker secrets (Swarm)\necho "mysecret" | docker secret create db_pass -\ndocker secret ls\ndocker secret rm db_pass\n\n# ─── Dockerfile ───\n# ARG NODE_ENV=production\n# ENV PORT=3000\n# ENV NODE_ENV=${NODE_ENV}\n#\n# HEALTHCHECK --interval=30s --timeout=5s --retries=3 \\\n#   CMD curl -f http://localhost:${PORT}/health || exit 1\n\n# ─── compose.yml ───\n# services:\n#   app:\n#     env_file:\n#       - .env\n#     environment:\n#       - NODE_ENV=production',
+   resources:[
+     {n:'12factor.net',u:'https://12factor.net'},
+     {n:'Docker Secrets',u:'https://docs.docker.com/engine/swarm/secrets'},
+     {n:'Compose Environment Variables',u:'https://docs.docker.com/compose/environment-variables'},
+   ],
+   checklist:['บอกความต่าง ENV vs ARG ได้ชัดเจน','ใช้ .env file กับ Compose ได้','สร้าง HEALTHCHECK ใน Dockerfile ได้','อธิบาย 12-factor app methodology ได้','ทราบว่าทำไมไม่ควรใส่ secrets ใน ENV']},
+
+  // ─── W08 ──────────────────────────────
+  {id:'w08',num:8,title:'Logging & Monitoring',phase:'Intermediate',hours:4,
+   keyConcepts:['Log drivers','json-file','docker stats','cAdvisor','Prometheus','Grafana','HEALTHCHECK'],
+   objective:'ตรวจสอบสถานะ container, debug production issues, ตั้ง alerts เมื่อ container unhealthy',
+   description:'docker logs, log drivers, docker stats, health checks, เชื่อมต่อ Prometheus/Grafana เบื้องต้น',
+   intro:`<p>เมื่อ app ขึ้น production การมองเห็นว่าระบบเป็นอย่างไร (Observability) คือสิ่งสำคัญที่สุด — ถ้าไม่รู้ว่า container ใช้ CPU เท่าไร, log บอกว่า error อะไร, หรือ service unhealthy ตั้งแต่เมื่อไร การแก้ปัญหาใน production จะยากและช้ามาก อาจทำให้ระบบล่มนานโดยไม่รู้สาเหตุ</p><p>Docker มี logging และ monitoring tools ในตัวที่ใช้ได้ทันที ไม่ต้องติดตั้งอะไรเพิ่ม แต่ถ้าต้องการ dashboard สวยงาม alerts และ long-term storage ของ metrics ต้องใช้ ecosystem อย่าง <strong>Prometheus</strong> (เก็บ metrics) + <strong>Grafana</strong> (แสดงผล) ซึ่งเป็น standard ของ industry</p><p>ใน Week นี้เราจะตั้ง log rotation เพื่อป้องกัน disk เต็ม, ดู resource usage จริงๆ ด้วย docker stats, ตั้ง health checks และ restart policy และรัน monitoring stack ด้วย Compose เพื่อดู dashboard แบบ real-time</p>`,
+   notes:[
+     {t:'Default log driver คือ <strong>json-file</strong> — ไม่มี rotation โดย default ต้องตั้ง <code>max-size</code> ด้วยเสมอ',
+      detail:'เมื่อ container print ข้อความ (stdout/stderr) Docker เก็บเป็น JSON ไฟล์ใน host ถ้าไม่ตั้ง rotation log จะโตไม่หยุด production app ที่ log เยอะๆ อาจทำให้ disk เต็มภายในไม่กี่วัน ต้องตั้ง max-size + max-file ทุกครั้ง',
+      example:'# compose.yml — ตั้ง log rotation\nservices:\n  web:\n    image: nginx\n    logging:\n      driver: json-file\n      options:\n        max-size: "10m"   # ไฟล์ละไม่เกิน 10 MB\n        max-file: "5"     # เก็บไว้ 5 ไฟล์ = สูงสุด 50MB\n\n# ดู log files จริงๆ:\nls /var/lib/docker/containers/<id>/\n# → <id>-json.log (ไฟล์นี้ที่โตขึ้นเรื่อยๆ ถ้าไม่ rotate)',exType:'code'},
+
+     {t:'<code>docker stats</code>: realtime CPU/Memory/Network/IO — เหมือน <code>top</code> สำหรับ containers',
+      detail:'docker stats แสดง metrics แบบ real-time — เหมือนพิมพ์ top ใน Linux แต่แสดงข้อมูลของทุก container ใช้สำหรับ debug ว่า container ไหนกิน resource มากเกินไป หรือ monitor ว่า memory ใกล้ limit หรือไม่',
+      example:'# ดู stats ทุก containers แบบ live\ndocker stats\n\n# ดู one-shot (ไม่ update ต่อเนื่อง)\ndocker stats --no-stream\n\n# Custom format\ndocker stats --format \\\n  "table {{.Name}}\\t{{.CPUPerc}}\\t{{.MemUsage}}\\t{{.NetIO}}"\n\n# Output:\n# NAME     CPU%   MEM USAGE/LIMIT   NET I/O\n# web      2.5%   45MiB / 512MiB    1.2MB / 800KB\n# db       5.1%   320MiB / 1GiB     500KB / 200KB',exType:'code'},
+
+     {t:'<strong>cAdvisor</strong>: Google tool ที่ export metrics ออกมาในรูปแบบ Prometheus ได้',
+      detail:'cAdvisor (Container Advisor) เป็น tool จาก Google ที่รันใน container ตัวหนึ่งและคอย monitor containers อื่นทั้งหมด มันเปิด HTTP endpoint ที่ Prometheus สามารถ scrape metrics ไปได้ เมื่อรวมกับ Grafana จะได้ dashboard สวยงามสำหรับ monitor',
+      example:'# รัน cAdvisor (ใน compose.yml)\ncadvisor:\n  image: gcr.io/cadvisor/cadvisor:latest\n  ports:\n    - "8080:8080"\n  volumes:\n    - /:/rootfs:ro\n    - /var/run:/var/run:ro\n    - /sys:/sys:ro\n    - /var/lib/docker/:/var/lib/docker:ro\n\n# Stack: cAdvisor → Prometheus → Grafana\n# cAdvisor เก็บ metrics\n# Prometheus scrape + เก็บ time-series\n# Grafana แสดง dashboard',exType:'code'},
+
+     {t:'<strong>HEALTHCHECK</strong> + restart policy: Docker จะ restart container ที่ unhealthy อัตโนมัติ',
+      detail:'HEALTHCHECK บอก Docker ว่าจะตรวจสุขภาพ container อย่างไร ถ้า fail หลายครั้ง container จะถูก mark ว่า "unhealthy" เมื่อรวมกับ restart policy Docker จะ restart container อัตโนมัติ เหมือนมีคนคอย monitor ตลอด 24 ชั่วโมง',
+      example:'# Dockerfile\nHEALTHCHECK --interval=30s --timeout=5s --retries=3 \\\n  CMD curl -f http://localhost:3000/health || exit 1\n\n# compose.yml\nservices:\n  web:\n    healthcheck:\n      test: ["CMD", "curl", "-f", "http://localhost/health"]\n      interval: 30s\n      timeout: 10s\n      retries: 3\n      start_period: 40s\n    restart: unless-stopped  # restart ถ้า unhealthy\n\n# ดูสถานะ:\ndocker inspect web | grep -A5 Health',exType:'code'},
+
+     {t:'<strong>Log rotation</strong> ต้องตั้งค่าเสมอ มิฉะนั้น disk จะเต็มใน production',
+      detail:'Production app เช่น web server อาจ log หลาย GB ต่อวัน ถ้าไม่มี rotation disk เต็มแน่นอน นอกจาก json-file rotation ยังมีตัวเลือกอื่นเช่นส่ง log ไปยัง centralized system เช่น Fluentd, AWS CloudWatch ซึ่งดีกว่าสำหรับ production จริงๆ',
+      example:'# Log drivers ที่ใช้บ่อย:\n\n# json-file (default) + rotation\nlogging:\n  driver: json-file\n  options:\n    max-size: "10m"\n    max-file: "5"\n\n# ส่งไป AWS CloudWatch\nlogging:\n  driver: awslogs\n  options:\n    awslogs-region: ap-southeast-1\n    awslogs-group: /myapp/production\n\n# ส่งไป Fluentd (centralized)\nlogging:\n  driver: fluentd\n  options:\n    fluentd-address: fluentd:24224',exType:'code'},
+   ],
+   table:{
+     head:['Log Driver','เก็บที่ไหน','เหมาะสำหรับ'],
+     rows:[
+       ['json-file','ไฟล์บน host','local dev, simple setup'],
+       ['syslog','syslog daemon','Linux servers'],
+       ['fluentd','Fluentd aggregator','production, centralized'],
+       ['awslogs','AWS CloudWatch','AWS deployments'],
+       ['none','ไม่เก็บ','ไม่ต้องการ logs'],
+     ]
+   },
+   sessionA:['อ่าน: Docker logging drivers (json-file/syslog/fluentd)','ศึกษา: docker stats และ metrics ที่ได้','อ่าน: HEALTHCHECK instruction ใน Dockerfile','ดูตัวอย่าง: Prometheus + Grafana stack'],
+   sessionB:['ทดสอบ log rotation config ใน compose.yml','รัน Prometheus + cAdvisor ด้วย Compose','ต่อ Grafana และ import Docker dashboard','ตั้ง HEALTHCHECK + restart policy','Simulate unhealthy container และดู behavior'],
+   commands:`# Logs\ndocker logs -f --tail 100 mycontainer\ndocker logs -t mycontainer\ndocker logs --since 1h mycontainer\n\n# Stats\ndocker stats --no-stream\ndocker stats --format "table {{.Name}}\\t{{.CPUPerc}}\\t{{.MemUsage}}"\n\n# Health\ndocker inspect --format='{{.State.Health.Status}}' mycontainer\ndocker events --filter container=mycontainer\n\n# ─── Log rotation (compose.yml) ───\n# logging:\n#   driver: json-file\n#   options:\n#     max-size: "10m"\n#     max-file: "5"\n\n# ─── HEALTHCHECK (Dockerfile) ───\n# HEALTHCHECK --interval=30s --timeout=5s --retries=3 \\\n#   CMD curl -f http://localhost:3000/health || exit 1\n\n# ─── Restart policy ───\n# restart: unless-stopped`,
+   resources:[
+     {n:'Docker Logging Drivers',u:'https://docs.docker.com/config/containers/logging'},
+     {n:'stefanprodan/dockprom (Prometheus+Grafana ready)',u:'https://github.com/stefanprodan/dockprom'},
+     {n:'HEALTHCHECK Reference',u:'https://docs.docker.com/engine/reference/builder/#healthcheck'},
+   ],
+   checklist:['ตั้ง log rotation ให้ containers ใน compose.yml','ใช้ docker logs และ docker stats คล่อง','รัน Prometheus + cAdvisor + Grafana stack ได้','ตั้ง HEALTHCHECK และ restart policy: unless-stopped','debug container ที่ unhealthy ได้']},
+
+  // ─── W09 ──────────────────────────────
+  {id:'w09',num:9,title:'Docker Swarm',phase:'Advanced',hours:4,
+   keyConcepts:['Manager','Worker','Service','Task','Overlay network','Ingress','Rolling update','Stack'],
+   objective:'Deploy multi-node Swarm cluster, scale services, ทำ zero-downtime deployment',
+   description:'Swarm mode, deploy services แบบ cluster, rolling updates, overlay networks, high availability',
+   intro:`<p>เมื่อ app ต้องรองรับ traffic มากขึ้น server เครื่องเดียวอาจไม่พอและเป็น single point of failure — ถ้าเครื่องนั้นดับระบบก็หยุด เราต้องการ <strong>orchestration</strong> ที่รัน containers บนหลาย server พร้อมกัน <strong>Docker Swarm</strong> คือ orchestration tool ที่ built-in มาพร้อมกับ Docker ใช้งานได้ทันทีไม่ต้องติดตั้งเพิ่ม</p><p>Swarm ทำงานแบบ cluster: มี <strong>Manager nodes</strong> ที่ตัดสินใจว่า container จะรันที่ server ไหน และ <strong>Worker nodes</strong> ที่รับงานมา run เมื่อ server ตัวใดตัวหนึ่งล่ม Swarm จะ reschedule containers ไปยัง server ที่ยังอยู่อัตโนมัติ ทำให้ระบบทนต่อ failure ได้ (High Availability)</p><p>ใน Week นี้เราจะ init Swarm cluster จริงๆ บน Play with Docker, deploy services ด้วย replicas, ทำ rolling update โดยไม่มี downtime และทดสอบ failure scenario เพื่อดูว่า Swarm จัดการอย่างไร</p>`,
+   notes:[
+     {t:'<strong>Manager nodes</strong>: ทำ scheduling + maintain cluster state ด้วย Raft consensus (แนะนำ 3 หรือ 5)',
+      detail:'Manager nodes คือ "ผู้บริหาร" ของ Swarm cluster — ตัดสินใจว่า container จะรันที่ node ไหน ดูแลให้ state ของ cluster ตรงกับที่ต้องการ ถ้ามีแค่ 1 manager และล่ม cluster พัง จึงแนะนำ 3 manager (ทน node ล่ม 1 ตัว) หรือ 5 manager (ทน 2 ตัว)',
+      example:'Raft consensus: ผู้บริหารต้องตกลงกัน (majority vote)\n\n1 manager: ล่ม 1 ตัว → cluster พัง\n3 managers: ทน 1 ตัวล่ม (2/3 ยังโหวตได้)\n5 managers: ทน 2 ตัวล่ม (3/5 ยังโหวตได้)\n\ndocker swarm init --advertise-addr 192.168.1.10\n# manager ตัวแรก\n\ndocker swarm join-token manager\n# รับ token สำหรับ join manager เพิ่ม',exType:'code'},
+
+     {t:'<strong>Service</strong> = desired state — Swarm ensure tasks running ตาม replicas เสมอ แม้ node ล่ม',
+      detail:'Service คือ "คำสั่ง" ที่บอก Swarm ว่าต้องการอะไร เช่น "รัน nginx 3 replicas" Swarm จะ maintain ให้มี nginx 3 ตัวอยู่เสมอ ถ้า node ล่มและ container ตายไป Swarm จะ schedule ใหม่บน node ที่ยังอยู่อัตโนมัติ',
+      example:'# สร้าง service\ndocker service create \\\n  --name web \\\n  --replicas 3 \\\n  -p 80:80 \\\n  nginx\n\n# Swarm ensure: always 3 nginx running\n# ถ้า node ล่ม 1 ตัว → Swarm schedule บน node อื่น\n# ถ้า container crash → Swarm restart อัตโนมัติ\n\n# ดู state:\ndocker service ps web\n# NAME    IMAGE   NODE   STATE\n# web.1   nginx   node1  Running\n# web.2   nginx   node2  Running  \n# web.3   nginx   node3  Running',exType:'code'},
+
+     {t:'<strong>Overlay network</strong>: virtual network ข้าม nodes — containers คุยกันได้แม้อยู่คนละเครื่อง',
+      detail:'Overlay network สร้าง virtual network ที่ครอบคลุมหลาย physical machines ทำให้ container ที่อยู่คนละ server คุยกันได้เหมือนอยู่เครื่องเดียวกัน ใช้ VXLAN encapsulation ส่ง packet ข้าม nodes โดยที่ app ไม่รู้ว่ามีหลาย server',
+      example:'# สร้าง overlay network\ndocker network create \\\n  --driver overlay \\\n  --attachable \\\n  app-network\n\n# Services ใน overlay network คุยกันได้ข้าม nodes\ndocker service create \\\n  --name web \\\n  --network app-network \\\n  myapp\n\ndocker service create \\\n  --name db \\\n  --network app-network \\\n  mysql:8.0\n\n# web เชื่อม db ด้วยชื่อ "db" ได้ แม้อยู่คนละ node',exType:'code'},
+
+     {t:'<strong>Ingress network</strong>: routing mesh — ทุก node รับ traffic และ forward ไป service ที่ถูกต้อง',
+      detail:'Ingress routing mesh ทำให้ Swarm มี load balancing ในตัว — เมื่อ publish port ทุก node ใน cluster รับ traffic บน port นั้นได้ และ Swarm จะ forward ไปหา container ที่ถูกต้องโดยอัตโนมัติ แม้ container นั้นจะอยู่ node อื่น',
+      example:'docker service create \\\n  --name web \\\n  --replicas 3 \\\n  -p 80:80 \\\n  nginx\n\n# Cluster มี 3 nodes: node1 (10.0.0.1), node2 (10.0.0.2), node3 (10.0.0.3)\n# web replicas อาจอยู่ที่ node1, node2, node3\n\n# ส่ง request ไปที่ node ไหนก็ได้!\ncurl http://10.0.0.1  # ✓ ได้ response\ncurl http://10.0.0.2  # ✓ ได้ response (แม้ container ไม่ได้อยู่ที่นี่)\ncurl http://10.0.0.3  # ✓ ได้ response',exType:'code'},
+
+     {t:'<strong>Rolling update</strong>: update ทีละ replica พร้อม delay + health check ก่อน proceed ต่อ',
+      detail:'Rolling update คือการ update ที่ไม่ทำให้ service หยุดทำงาน — อัปเดตทีละ batch รอให้ healthy แล้วค่อย proceed ต่อ ถ้า update แล้วมีปัญหา rollback กลับ version เดิมได้ทันที ทำให้ deploy ได้โดยไม่มี downtime',
+      example:'# Rolling update nginx → nginx:1.26\ndocker service update \\\n  --image nginx:1.26 \\\n  --update-parallelism 1 \\\n  --update-delay 30s \\\n  --update-failure-action rollback \\\n  web\n\n# Flow:\n# Stop replica 1 → start nginx:1.26 → wait healthy\n# → (30s delay) → stop replica 2 → start nginx:1.26\n# → ... ทำจนครบทุก replica\n\n# ถ้าพัง rollback:\ndocker service rollback web',exType:'code'},
+   ],
+   table:{
+     head:['','Docker Swarm','Kubernetes'],
+     rows:[
+       ['Setup','นาที','ชั่วโมง'],
+       ['Learning curve','ต่ำ','สูง'],
+       ['Auto-scaling','✗ Manual','✓ HPA'],
+       ['Self-healing','✓ Basic','✓ Advanced'],
+       ['Ecosystem','เล็ก','ใหญ่มาก'],
+       ['เหมาะสำหรับ','ทีมเล็ก, simple app','Enterprise, complex workload'],
+     ]
+   },
+   sessionA:['อ่าน: Swarm mode overview และ concepts','ศึกษา: Manager vs Worker nodes','อ่าน: Overlay network ใน Swarm','ทำความเข้าใจ: Rolling updates และ rollback'],
+   sessionB:['Init Swarm: docker swarm init','เพิ่ม worker nodes ผ่าน Play with Docker (multi-node)','Deploy stack: docker stack deploy -c stack.yml myapp','ทำ rolling update และ rollback','ทดสอบ node failure — ดู services ย้ายไป node อื่น'],
+   commands:`# Init Swarm\ndocker swarm init --advertise-addr <IP>\ndocker swarm join --token <token> <IP>:2377\ndocker node ls\n\n# Services\ndocker service create --name web --replicas 3 -p 80:80 nginx\ndocker service ls\ndocker service ps web\ndocker service scale web=5\n\n# Rolling update\ndocker service update \\\n  --image nginx:1.26 \\\n  --update-parallelism 2 \\\n  --update-delay 10s \\\n  web\n\ndocker service rollback web\n\n# Stack\ndocker stack deploy -c stack.yml myapp\ndocker stack ls\ndocker stack services myapp\ndocker stack ps myapp\ndocker stack rm myapp`,
+   resources:[
+     {n:'Docker Swarm Overview',u:'https://docs.docker.com/engine/swarm'},
+     {n:'play-with-docker.com — multi-node labs',u:'https://labs.play-with-docker.com'},
+     {n:'YT: TechWorld — Docker Swarm vs Kubernetes',u:'https://youtu.be/9vo6CKrW_wk'},
+   ],
+   checklist:['Init Swarm cluster และ join worker nodes ได้','สร้าง service และ scale ได้','ทำ rolling update และ rollback ได้','Deploy stack จาก compose file ได้','ทดสอบ node failure แล้ว tasks ย้าย node อัตโนมัติ']},
+
+  // ─── W10 ──────────────────────────────
+  {id:'w10',num:10,title:'Kubernetes เบื้องต้น',phase:'Advanced',hours:4,
+   keyConcepts:['Pod','Node','Cluster','Deployment','ReplicaSet','Service','ConfigMap','Secret','Namespace'],
+   objective:'รัน workload บน minikube, สร้าง Deployment และ Service, เข้าใจ K8s ecosystem',
+   description:'K8s concepts (Pod/Deployment/Service), kubectl, minikube, เปรียบเทียบ K8s vs Swarm',
+   intro:`<p><strong>Kubernetes (K8s)</strong> คือ container orchestration platform ระดับ enterprise ที่ Google สร้างขึ้นจากประสบการณ์รัน billions of containers ต่อสัปดาห์ ปล่อยเป็น open-source ในปี 2014 และปัจจุบันเป็น <em>de facto standard</em> ของ industry สำหรับ production deployments บน cloud ทุก cloud provider (AWS EKS, GKE, Azure AKS) รองรับ Kubernetes</p><p>Kubernetes มี learning curve สูงกว่า Swarm มากเพราะมี concepts เยอะกว่า: Pods, Deployments, ReplicaSets, Services, ConfigMaps, Secrets, Namespaces, Ingress... แต่ก็มี features ที่ Swarm ไม่มี เช่น auto-scaling ตาม CPU/memory, rich storage management, service mesh และ ecosystem ขนาดใหญ่มาก</p><p>ใน Week นี้เราจะเริ่มด้วย <strong>minikube</strong> ซึ่งเป็น Kubernetes บน local machine เรียน concepts หลัก (Pod, Deployment, Service) deploy app แรกบน K8s และเปรียบเทียบว่าต่างจาก Swarm อย่างไร</p>`,
+   notes:[
+     {t:'<strong>Pod</strong>: unit เล็กสุดใน K8s — containers ใน Pod เดียวกัน share network และ storage',
+      detail:'Pod เป็นหน่วยที่เล็กที่สุดที่ K8s จัดการ — ใน Pod มี containers หนึ่งหรือหลายตัวที่ share IP address และ volume เดียวกัน ส่วนใหญ่ Pod จะมี 1 container แต่บางกรณีมี sidecar containers ด้วย เช่น logging agent หรือ proxy',
+      example:'# Pod ที่ง่ายที่สุด (1 container)\napiVersion: v1\nkind: Pod\nmetadata:\n  name: nginx-pod\nspec:\n  containers:\n  - name: nginx\n    image: nginx:1.25\n    ports:\n    - containerPort: 80\n\n# ใน Pod containers share network:\n# container A → localhost:8080 → container B\n# (เหมือนอยู่เครื่องเดียวกัน)',exType:'code'},
+
+     {t:'<strong>Deployment</strong>: manage ReplicaSet — handle rolling updates, rollback, desired replicas',
+      detail:'ในการใช้งานจริงเราไม่สร้าง Pod โดยตรง แต่สร้าง Deployment ที่จัดการ Pod ให้ Deployment บอกว่าต้องการ Pods กี่ตัว รัน image อะไร และจัดการ rolling update/rollback ให้อัตโนมัติ ถ้า Pod ล่ม Deployment จะสร้างใหม่ทันที',
+      example:'# deployment.yaml\napiVersion: apps/v1\nkind: Deployment\nmetadata:\n  name: web\nspec:\n  replicas: 3\n  selector:\n    matchLabels:\n      app: web\n  template:\n    metadata:\n      labels:\n        app: web\n    spec:\n      containers:\n      - name: web\n        image: nginx:1.25\n\nkubectl apply -f deployment.yaml\nkubectl rollout status deployment/web\nkubectl rollout undo deployment/web  # rollback',exType:'code'},
+
+     {t:'<strong>Service types</strong>: ClusterIP (internal), NodePort (expose port), LoadBalancer (cloud LB)',
+      detail:'K8s Service ให้ stable IP และ DNS สำหรับ Pods ที่อาจ restart และเปลี่ยน IP บ่อยๆ มี 3 types หลัก: ClusterIP สำหรับ communication ภายใน cluster, NodePort สำหรับเปิดให้ภายนอก, LoadBalancer สำหรับ production บน cloud',
+      example:'# ClusterIP (default): ภายใน cluster เท่านั้น\napiVersion: v1\nkind: Service\nmetadata:\n  name: backend-svc\nspec:\n  type: ClusterIP\n  selector:\n    app: backend\n  ports:\n  - port: 80\n\n# NodePort: เข้าจากภายนอกได้ (dev/test)\nspec:\n  type: NodePort\n  ports:\n  - port: 80\n    nodePort: 30080  # เข้าผ่าน <NodeIP>:30080\n\n# LoadBalancer: production บน AWS/GCP/Azure\nspec:\n  type: LoadBalancer',exType:'code'},
+
+     {t:'<strong>ConfigMap</strong>: non-sensitive config, <strong>Secret</strong>: sensitive data (base64 encoded ไม่ใช่ encrypted!)',
+      detail:'ConfigMap ใช้เก็บ config ทั่วไปที่ไม่ใช่ secrets เช่น feature flags, URLs, settings Secret ใช้เก็บ sensitive data เช่น passwords, API keys แต่ต้องเข้าใจว่า K8s Secret เป็นแค่ base64 encoding ไม่ใช่ encryption จริงๆ ต้องใช้ Sealed Secrets หรือ Vault สำหรับ production จริง',
+      example:'# ConfigMap\napiVersion: v1\nkind: ConfigMap\nmetadata:\n  name: app-config\ndata:\n  APP_ENV: production\n  APP_PORT: "3000"\n\n# Secret (base64 ไม่ใช่ encrypt!)\napiVersion: v1\nkind: Secret\nmetadata:\n  name: db-secret\ndata:\n  password: bXlzZWNyZXQ=  # = "mysecret" base64\n\n# ดู secret ได้ทุกคนที่มี access!\nkubectl get secret db-secret -o jsonpath=\'{.data.password}\' | base64 -d',exType:'code'},
+
+     {t:'<strong>Namespace</strong>: virtual cluster ใน cluster เดียว — แยก environments ได้',
+      detail:'Namespace แบ่ง K8s cluster เป็นส่วนๆ แยกกัน — เหมือนมีหลาย "โปรเจกต์" ใน cluster เดียว ใช้แยก environments เช่น dev/staging/prod หรือแยก teams ต่างๆ Resources ใน namespace ต่างกันไม่รบกวนกัน',
+      example:'# สร้าง namespaces\nkubectl create namespace development\nkubectl create namespace staging\nkubectl create namespace production\n\n# Deploy ไปที่ namespace ต่างๆ\nkubectl apply -f app.yaml -n development\nkubectl apply -f app.yaml -n production\n\n# ดู resources แยก namespace\nkubectl get pods -n development\nkubectl get pods -n production\n\n# ดูทุก namespace\nkubectl get pods -A',exType:'code'},
+   ],
+   table:{
+     head:['Service Type','Accessible จาก','ใช้เมื่อ'],
+     rows:[
+       ['ClusterIP','ภายใน cluster เท่านั้น','services คุยกันภายใน'],
+       ['NodePort','ภายนอก ผ่าน <NodeIP>:<port>','dev/testing'],
+       ['LoadBalancer','ภายนอก ผ่าน cloud LB','production บน cloud'],
+       ['ExternalName','map ไปยัง DNS name','เชื่อม external service'],
+     ]
+   },
+   sessionA:['อ่าน: Kubernetes concepts (Pod/Node/Cluster)','ศึกษา: Deployment vs StatefulSet vs DaemonSet','อ่าน: Service types (ClusterIP/NodePort/LoadBalancer)','เปรียบเทียบ K8s vs Docker Swarm'],
+   sessionB:['ติดตั้ง minikube และ kubectl','รัน: kubectl create deployment nginx --image=nginx','สร้าง Deployment YAML และ apply','Expose ด้วย NodePort Service','Scale: kubectl scale deployment, ดู rollout history'],
+   commands:`# Setup\nminikube start\nkubectl cluster-info\n\n# Pods\nkubectl get pods -A\nkubectl describe pod <name>\nkubectl logs -f <pod>\nkubectl exec -it <pod> -- bash\n\n# Deployment\nkubectl create deployment web --image=nginx\nkubectl scale deployment web --replicas=3\nkubectl rollout status deployment/web\nkubectl rollout history deployment/web\nkubectl rollout undo deployment/web\n\n# Service\nkubectl expose deployment web --port=80 --type=NodePort\nminikube service web --url\n\n# Apply YAML\nkubectl apply -f deployment.yaml\nkubectl delete -f deployment.yaml\n\n# Debug\nkubectl get events\nkubectl top pods`,
+   resources:[
+     {n:'Kubernetes Tutorials',u:'https://kubernetes.io/docs/tutorials'},
+     {n:'minikube.sigs.k8s.io',u:'https://minikube.sigs.k8s.io'},
+     {n:'KodeKloud — Kubernetes for Beginners (free)',u:'https://kodekloud.com'},
+   ],
+   checklist:['ติดตั้ง minikube + kubectl และ start cluster ได้','สร้าง Deployment และ scale ได้','Expose ด้วย Service และเข้าถึงผ่าน browser ได้','อธิบาย Pod/Deployment/Service/ConfigMap/Secret ได้','บอกความต่าง K8s vs Swarm ได้']},
+
+  // ─── W11 ──────────────────────────────
+  {id:'w11',num:11,title:'CI/CD กับ Docker',phase:'Advanced',hours:4,
+   keyConcepts:['GitHub Actions','Workflow','GHCR','Build cache','Image tagging','Security scan'],
+   objective:'สร้าง CI/CD pipeline ที่ build → test → push → deploy อัตโนมัติเมื่อมี push to main',
+   description:'GitHub Actions + Docker, build & push to registry, automated testing in containers, deploy pipeline',
+   intro:`<p><strong>CI/CD</strong> (Continuous Integration / Continuous Deployment) คือ practice ที่ทำให้ทุก code change ถูก build, test, scan security และ deploy อัตโนมัติ แทนที่จะทำมือทีละขั้นตอน ลด human error ได้มากและทำให้ทีม deliver ได้เร็วและมั่นใจขึ้น — บริษัทอย่าง Amazon deploy ได้หลายพันครั้งต่อวันด้วย CI/CD</p><p><strong>GitHub Actions</strong> เป็น CI/CD platform ที่ integrate กับ GitHub โดยตรง เขียน workflow เป็น YAML ไว้ใน <code>.github/workflows/</code> ของ repo พอ push code ก็ trigger อัตโนมัติ ไม่ต้อง maintain CI server แยกต่างหาก ใช้ฟรีสำหรับ public repos และมี generous free tier สำหรับ private repos</p><p>ใน Week นี้เราจะสร้าง pipeline ที่ทำงานครบ: code push → build Docker image → run tests ใน container → scan vulnerabilities ด้วย Trivy → push to GitHub Container Registry → deploy ทั้งหมดอัตโนมัติภายใน 5 นาที</p>`,
+   notes:[
+     {t:'<strong>CI/CD pipeline</strong>: Code Push → Build → Test → Scan → Push to Registry → Deploy',
+      detail:'CI/CD (Continuous Integration / Continuous Deployment) คือ automation ที่รันทุกครั้งที่ push code — แทนที่จะ build/test/deploy มือ pipeline จัดการให้อัตโนมัติ ลด human error และทำให้ deploy ได้เร็วและบ่อยขึ้น',
+      example:'Push code → GitHub Actions trigger อัตโนมัติ\n\n[Checkout code]\n  ↓\n[Build Docker image]\n  ↓\n[Run tests in container]\n  ↓ (ถ้าผ่าน)\n[Scan image สำหรับ CVE]\n  ↓ (ถ้าไม่มี critical)\n[Push to GHCR/ECR]\n  ↓\n[Deploy to server]\n\nทั้งหมดใช้เวลา ~3-5 นาที แบบอัตโนมัติ!',exType:'analogy'},
+
+     {t:'<strong>GHCR</strong> (GitHub Container Registry): free สำหรับ public repos integrate กับ GitHub นัตวรัล',
+      detail:'GHCR คือ registry ของ GitHub เอง เก็บ Docker images ฟรีสำหรับ public repos และรวมกับ GitHub เลย ไม่ต้องจัดการ credentials แยก GitHub Actions authenticate ได้ด้วย GITHUB_TOKEN ที่มีอยู่แล้ว',
+      example:'# Push ไป GHCR\ndocker tag myapp ghcr.io/myusername/myapp:latest\ndocker push ghcr.io/myusername/myapp:latest\n\n# ใน GitHub Actions (ไม่ต้อง set secrets เพิ่ม!)\n- uses: docker/login-action@v3\n  with:\n    registry: ghcr.io\n    username: ${{ github.actor }}\n    password: ${{ secrets.GITHUB_TOKEN }}\n    # GITHUB_TOKEN มีอยู่แล้วทุก repo!',exType:'code'},
+
+     {t:'<strong>Build cache</strong>: ใช้ <code>type=gha</code> cache ใน buildx — ลดเวลา build ได้มาก',
+      detail:'CI/CD build image ใหม่ทุก push ถ้าไม่มี cache แต่ละ build ต้องโหลด dependencies ใหม่ทั้งหมด ใช้เวลานาน ด้วย buildx cache type=gha Docker สามารถ cache layers ไว้ใน GitHub Actions cache ทำให้ build ครั้งต่อไปเร็วขึ้นมาก',
+      example:'# ใน GitHub Actions workflow:\n- uses: docker/build-push-action@v5\n  with:\n    push: true\n    tags: ghcr.io/myrepo/myapp:latest\n    cache-from: type=gha        # อ่าน cache จาก GHA\n    cache-to: type=gha,mode=max # เขียน cache กลับ\n\n# ผล:\n# Build ครั้งแรก:  5 นาที (ไม่มี cache)\n# Build ครั้งต่อๆ: 1-2 นาที (ใช้ cache)\n# ถ้าแค่เปลี่ยน source code: ~30 วินาที!',exType:'code'},
+
+     {t:'<strong>Tag ด้วย git SHA</strong>: สำหรับ traceability — รู้ว่า deploy version อะไรไปจาก commit ไหน',
+      detail:'ถ้าใช้แค่ :latest จะไม่รู้ว่า deploy version ไหนขึ้น production การ tag ด้วย git commit SHA ทำให้ทุก image มี unique identifier ถ้ามีปัญหา สามารถ trace กลับไปหา commit ที่ทำให้เกิดปัญหาได้ทันที',
+      example:'# Tag ด้วย git SHA:\ndocker build \\\n  -t myapp:latest \\\n  -t myapp:$(git rev-parse --short HEAD) \\\n  .\n\n# ใน GitHub Actions:\n- uses: docker/build-push-action@v5\n  with:\n    tags: |\n      ghcr.io/myrepo/myapp:latest\n      ghcr.io/myrepo/myapp:${{ github.sha }}\n\n# ผล: image มี 2 tags\n# :latest → สะดวก pull\n# :abc1234 → traceable กลับไป commit ได้',exType:'code'},
+
+     {t:'<strong>GitHub Secrets</strong>: เก็บ credentials — ไม่มีทาง expose ใน logs',
+      detail:'GitHub Secrets เก็บ sensitive data เช่น passwords, API keys ได้อย่างปลอดภัย เมื่อ workflow ใช้ secret ค่าจะถูก mask ใน logs อัตโนมัติ (แสดงเป็น ***) ทำให้ใส่ credentials ใน CI/CD ได้โดยไม่ expose ใน logs ที่คนอื่นเห็นได้',
+      example:'# ตั้งค่า Secrets ใน GitHub:\n# Settings → Secrets → Actions → New repository secret\n# Name: DOCKER_PASSWORD\n# Value: mypassword123\n\n# ใช้ใน workflow:\n- uses: docker/login-action@v3\n  with:\n    username: ${{ secrets.DOCKER_USERNAME }}\n    password: ${{ secrets.DOCKER_PASSWORD }}\n\n# ใน logs จะเห็นแค่:\n# Logging in to Docker Hub\n# *** (masked)\n# Login Succeeded',exType:'code'},
+   ],
+   table:{
+     head:['Registry','ราคา','เหมาะสำหรับ'],
+     rows:[
+       ['Docker Hub','Free (1 private)','general purpose'],
+       ['GHCR','Free for public','GitHub projects'],
+       ['AWS ECR','Pay per use','AWS deployments'],
+       ['GCR','Pay per use','GCP deployments'],
+       ['Harbor (self-hosted)','Free (ค่า infra)','on-premise'],
+     ]
+   },
+   sessionA:['อ่าน: GitHub Actions documentation','ศึกษา: Docker Build and Push action','อ่าน: Registry options (Docker Hub/GHCR/ECR)','ทำความเข้าใจ: pipeline stages (build/test/push/deploy)'],
+   sessionB:['สร้าง GitHub repo พร้อม Dockerfile','เขียน .github/workflows/docker.yml','Pipeline: build → run tests → push to GHCR','เพิ่ม Trivy image scanning ใน pipeline','ทดสอบ: push code แล้ว pipeline รันอัตโนมัติ'],
+   commands:'# ─── .github/workflows/docker.yml ───\n# name: CI/CD\n# on:\n#   push:\n#     branches: [main]\n# jobs:\n#   build:\n#     runs-on: ubuntu-latest\n#     steps:\n#     - uses: actions/checkout@v4\n#     - uses: docker/setup-buildx-action@v3\n#     - uses: docker/login-action@v3\n#       with:\n#         registry: ghcr.io\n#         username: ${{ github.actor }}\n#         password: ${{ secrets.GITHUB_TOKEN }}\n#     - uses: aquasecurity/trivy-action@master\n#       with:\n#         image-ref: myapp:test\n#         severity: CRITICAL,HIGH\n#         exit-code: 1\n#     - uses: docker/build-push-action@v5\n#       with:\n#         push: true\n#         tags: |\n#           ghcr.io/${{ github.repository }}:latest\n#           ghcr.io/${{ github.repository }}:${{ github.sha }}\n#         cache-from: type=gha\n#         cache-to: type=gha,mode=max',
+   resources:[
+     {n:'GitHub Actions Docs',u:'https://docs.github.com/actions'},
+     {n:'Docker Build-Push Action',u:'https://github.com/marketplace/actions/build-and-push-docker-images'},
+     {n:'Docker CI/CD with GitHub Actions',u:'https://docs.docker.com/ci-cd/github-actions'},
+   ],
+   checklist:['สร้าง GitHub Actions workflow ที่ build → test → push ได้','ใช้ build cache ลดเวลา build','tag image ด้วย git SHA','เพิ่ม security scanning ใน pipeline','push code แล้ว pipeline รันอัตโนมัติได้']},
+
+  // ─── W12 ──────────────────────────────
+  {id:'w12',num:12,title:'Security & Production Readiness',phase:'Advanced',hours:4,
+   keyConcepts:['CVE','Trivy','Docker Scout','CIS Benchmark','Capabilities','Seccomp','Read-only FS'],
+   objective:'scan vulnerabilities, hardening container, เตรียม production checklist ครบก่อน go-live',
+   description:'Image scanning (Trivy/Scout), runtime security, CIS Docker Benchmark, production checklist',
+   intro:`<p>Security ไม่ใช่แค่ "เพิ่มทีหลัง" — ต้องคิดตั้งแต่ต้น ทั้ง image ที่ build, container ที่รัน และ infrastructure ที่ deploy ล้วนมีจุดเสี่ยง ในปี 2024 มีกว่า 29,000 CVE (Common Vulnerabilities and Exposures) ใหม่ถูกค้นพบ แปลว่า OS packages และ libraries ใน image ของเราอาจมีช่องโหว่โดยที่เราไม่รู้</p><p>ช่องโหว่ที่พบบ่อยใน Docker deployment คือ: image ที่ไม่ได้ scan มี CVE ร้ายแรง, container รันด้วย root ทำให้ถ้าถูก exploit attacker มี privilege สูง, filesystem ถูก write ได้ทำให้ malware ติดตั้งตัวเองได้ และ capabilities มากเกินความจำเป็น การ hardening ป้องกันปัญหาเหล่านี้ได้ทั้งหมด</p><p>ใน Week สุดท้ายนี้เราจะ scan images ด้วย <strong>Trivy</strong>, hardening containers ด้วย Linux capabilities และ read-only filesystem, ตรวจสอบด้วย <strong>CIS Docker Benchmark</strong> และสร้าง production security checklist ที่ใช้ได้จริง</p>`,
+   notes:[
+     {t:'<strong>Image scanning</strong>: ตรวจ CVE ใน OS packages + application dependencies — ทำก่อน deploy เสมอ',
+      detail:'CVE (Common Vulnerabilities and Exposures) คือช่องโหว่ที่รู้จักและมีหมายเลขกำกับ — ช่วงปี 2024 มีกว่า 29,000 CVE ใหม่ ทุก image มี OS packages และ libraries ที่อาจมีช่องโหว่ การ scan ก่อน deploy ช่วยจับปัญหาก่อนที่จะ expose สู่ production',
+      example:'# Trivy scan image\ntrivy image myapp:latest\n\n# Output ตัวอย่าง:\n# Total: 12 (HIGH: 3, MEDIUM: 6, LOW: 3)\n# ┌────────────┬────────────┬──────────┬─────────────┐\n# │ Library    │ Vuln ID    │ Severity │ Fixed Ver.  │\n# ├────────────┼────────────┼──────────┼─────────────┤\n# │ libssl3    │ CVE-2024-X │ HIGH     │ 3.2.1       │\n# └────────────┴────────────┴──────────┴─────────────┘\n\n# Fix: update base image เป็น version ใหม่\nFROM node:18.20-alpine  # version ที่ patch แล้ว',exType:'code'},
+
+     {t:'<strong>Trivy</strong>: open-source scanner รองรับ image/filesystem/repo/IaC ใช้งานง่ายที่สุด',
+      detail:'Trivy เป็น all-in-one scanner ที่ใช้ง่ายที่สุดในตลาด สแกนได้หลายอย่าง: Docker images, source code, git repos, Terraform/Kubernetes configs ใช้ได้ทั้ง local, CI/CD pipeline และ Kubernetes admission webhook',
+      example:'# ติดตั้ง Trivy (macOS)\nbrew install trivy\n\n# Scan Docker image\ntrivy image nginx:latest\n\n# Scan เฉพาะ HIGH และ CRITICAL\ntrivy image --severity HIGH,CRITICAL myapp\n\n# Scan แล้ว fail ถ้าพบ CRITICAL\ntrivy image --severity CRITICAL --exit-code 1 myapp\n# exit-code 1 = CI/CD pipeline จะ fail!\n\n# Scan source code directory\ntrivy fs ./my-project\n\n# Scan K8s cluster\ntrivy k8s --report summary cluster',exType:'code'},
+
+     {t:'<strong>CIS Docker Benchmark</strong>: checklist มาตรฐาน security สำหรับ Docker deployment โดย CIS',
+      detail:'CIS (Center for Internet Security) ออก benchmark เป็น checklist มาตรฐาน security สำหรับ Docker ครอบคลุมทุกด้าน: Host OS, Docker daemon config, Container config, Images, Network, Secrets ใช้ docker-bench-security tool รันตรวจสอบอัตโนมัติได้',
+      example:'# รัน CIS Docker Benchmark\ndocker run --rm \\\n  --net host \\\n  --pid host \\\n  --userns host \\\n  --cap-add audit_control \\\n  -v /etc:/etc:ro \\\n  -v /var/lib:/var/lib:ro \\\n  -v /var/run/docker.sock:/var/run/docker.sock:ro \\\n  docker/docker-bench-security\n\n# Output:\n# [PASS] 1.1 - Ensure a separate partition for containers\n# [WARN] 2.1 - Ensure network traffic is restricted\n# [FAIL] 4.1 - Ensure image is not running as root\n# Score: 75/100',exType:'code'},
+
+     {t:'<strong>Linux Capabilities</strong>: <code>--cap-drop ALL --cap-add NET_BIND_SERVICE</code> ลด attack surface',
+      detail:'Linux capabilities แบ่ง root privileges ออกเป็น ~40 ส่วนย่อย แทนที่จะให้ root ทั้งหมด เราให้แค่ capabilities ที่ app ต้องการจริงๆ การ drop all แล้ว add เฉพาะที่ต้องการทำให้ถ้า container ถูก compromise attacker จะทำ syscalls ที่เป็นอันตรายไม่ได้',
+      example:'# Default: container มี capabilities มากเกินจำเป็น\n\n# ✅ Drop ทุกอย่าง แล้ว add เฉพาะที่ต้องการ\ndocker run \\\n  --cap-drop ALL \\\n  --cap-add NET_BIND_SERVICE \\\n  --cap-add CHOWN \\\n  myapp\n# NET_BIND_SERVICE = bind port < 1024\n# CHOWN = เปลี่ยน file owner\n\n# ใน compose.yml:\nservices:\n  web:\n    cap_drop: [ALL]\n    cap_add: [NET_BIND_SERVICE]',exType:'code'},
+
+     {t:'<strong>Read-only filesystem</strong>: <code>--read-only</code> ป้องกัน container เขียน filesystem (ใช้ tmpfs สำหรับ /tmp)',
+      detail:'--read-only ทำให้ filesystem ของ container เป็น read-only ทั้งหมด ป้องกัน attacker ติดตั้ง malware หรือแก้ไข binary ถ้า app ต้องการ write บางส่วน (เช่น /tmp) ใช้ tmpfs mount ซึ่งเป็น in-memory filesystem ที่หายเมื่อ container หยุด',
+      example:'# รัน container แบบ read-only\ndocker run \\\n  --read-only \\\n  --tmpfs /tmp:size=100m \\\n  --tmpfs /var/run \\\n  myapp\n\n# ใน compose.yml:\nservices:\n  web:\n    read_only: true\n    tmpfs:\n      - /tmp:size=100m\n      - /var/run\n\n# ถ้า app พยายาม write นอก tmpfs:\n# → Read-only file system error\n# → ทราบทันทีว่า app เขียน path ไม่ควรเขียน',exType:'code'},
+   ],
+   table:{
+     head:['Hardening','คำสั่ง / Config','ผลที่ได้'],
+     rows:[
+       ['Non-root user','USER appuser','ลด privilege'],
+       ['Read-only FS','--read-only','ป้องกัน write'],
+       ['Drop capabilities','--cap-drop ALL','ลด syscall surface'],
+       ['No new privileges','--security-opt no-new-privileges','ป้องกัน escalation'],
+       ['Resource limits','--memory 512m --cpus 0.5','ป้องกัน resource abuse'],
+       ['Image scanning','trivy image myapp','ตรวจ CVE'],
+     ]
+   },
+   sessionA:['อ่าน: Docker security best practices (official)','ศึกษา: CIS Docker Benchmark','อ่าน: Image vulnerability scanning concepts','อ่าน: Runtime security (seccomp/AppArmor/capabilities)'],
+   sessionB:['ติดตั้งและรัน Trivy: trivy image myapp','ใช้ Docker Scout: docker scout cves myapp','ตรวจสอบ CIS Benchmark ด้วย docker-bench-security','Drop Linux capabilities ใน Dockerfile','สร้าง production checklist ของตัวเอง'],
+   commands:`# Scan image\ntrivy image myapp:latest\ntrivy image --severity CRITICAL,HIGH --exit-code 1 myapp\ndocker scout cves myapp:latest\ndocker scout recommendations myapp:latest\n\n# CIS Benchmark\ndocker run --rm docker/docker-bench-security\n\n# Secure run\ndocker run \\\n  --read-only \\\n  --tmpfs /tmp:size=50m \\\n  --cap-drop ALL \\\n  --cap-add NET_BIND_SERVICE \\\n  --security-opt no-new-privileges \\\n  --memory 512m --memory-swap 512m \\\n  --cpus 0.5 \\\n  myapp:latest`,
+   resources:[
+     {n:'aquasecurity.github.io/trivy',u:'https://aquasecurity.github.io/trivy'},
+     {n:'Docker Scout',u:'https://docs.docker.com/scout'},
+     {n:'docker/docker-bench-security',u:'https://github.com/docker/docker-bench-security'},
+     {n:'CIS Docker Benchmark',u:'https://www.cisecurity.org/benchmark/docker'},
+   ],
+   checklist:['Scan image ด้วย Trivy และอ่าน output ได้','Drop capabilities และตั้ง --read-only','ตั้ง resource limits --memory --cpus','รัน docker-bench-security และอ่าน report ได้','สร้าง production security checklist ของตัวเอง']},
+
+  ]
+}
+// เพิ่ม topic ใหม่ที่นี่:
+// ,{ id:'k8s', name:'Kubernetes', icon:'☸️', hours:40, weeks:[...] }
+];
+
+// ══════════════════════════════════════════
+//   STATE & STORAGE
+// ══════════════════════════════════════════
+let state = { topic: 0, week: -1, tab: 0 };
+
+function skey(tid, wid) { return `lh2_${tid}_${wid}`; }
+function getChecked(tid, wid) {
+  try { return JSON.parse(localStorage.getItem(skey(tid,wid)) || '[]'); }
+  catch { return []; }
+}
+function setChecked(tid, wid, arr) {
+  localStorage.setItem(skey(tid,wid), JSON.stringify(arr));
+}
+function isDone(tid, wid, total) {
+  return total > 0 && getChecked(tid, wid).length >= total;
+}
+
+// ══════════════════════════════════════════
+//   PROGRESS
+// ══════════════════════════════════════════
+function updateProgress() {
+  const T = TOPICS[state.topic];
+  let done = 0;
+  T.weeks.forEach(w => { if (isDone(T.id, w.id, w.checklist.length)) done++; });
+  const pct = Math.round(done / T.weeks.length * 100);
+  document.getElementById('progLabel').textContent = `${done}/${T.weeks.length} weeks เสร็จ`;
+  document.getElementById('progPct').textContent = pct + '%';
+  document.getElementById('progFill').style.width = pct + '%';
+
+  // dots
+  const dots = document.getElementById('progDots');
+  dots.innerHTML = T.weeks.map((w, i) => {
+    const d = isDone(T.id, w.id, w.checklist.length);
+    const a = i === state.week;
+    return `<div class="prog-dot ${d?'done':''} ${a&&!d?'active':''}" title="W${w.num}" onclick="selectWeek(${i})"></div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════════════
+//   SIDEBAR
+// ══════════════════════════════════════════
+function renderPills() {
+  document.getElementById('topicPills').innerHTML = TOPICS.map((t,i) =>
+    `<div class="topic-pill ${i===state.topic?'active':''}" onclick="switchTopic(${i})">${t.icon} ${t.name}</div>`
+  ).join('');
+}
+
+function renderWeekList(q='') {
+  const T = TOPICS[state.topic];
+  const phases = ['Beginner','Intermediate','Advanced'];
+  const cls = {Beginner:'bg',Intermediate:'im',Advanced:'ad'};
+  let html = '';
+  phases.forEach(ph => {
+    const weeks = T.weeks.filter((w,i)=>w.phase===ph &&
+      (!q || w.title.toLowerCase().includes(q.toLowerCase()) || ('w'+w.num).includes(q.toLowerCase())));
+    if (!weeks.length) return;
+    html += `<div class="phase-header"><div class="phase-dot ${cls[ph]}"></div>${ph}</div>`;
+    weeks.forEach(w => {
+      const i = T.weeks.indexOf(w);
+      const done = isDone(T.id, w.id, w.checklist.length);
+      const active = i === state.week;
+      html += `<div class="week-row ${active?'active':''} ${done?'done':''}" data-week="${i}">
+        <div class="week-num-badge ${cls[ph]}">W${String(w.num).padStart(2,'0')}</div>
+        <div class="week-info">
+          <div class="week-row-title">${w.title}</div>
+          <div class="week-row-sub">${w.hours} ชั่วโมง</div>
+        </div>
+        <span class="week-check-icon">✓</span>
+      </div>`;
+    });
+  });
+  document.getElementById('weekList').innerHTML = html ||
+    `<div style="padding:20px;text-align:center;color:var(--text3);font-size:13px">ไม่พบผลลัพธ์</div>`;
+}
+
+// Event delegation for week list clicks
+document.getElementById('weekList').addEventListener('click', e => {
+  const row = e.target.closest('.week-row');
+  if (row) selectWeek(parseInt(row.dataset.week));
+});
+
+// ══════════════════════════════════════════
+//   WEEK VIEW
+// ══════════════════════════════════════════
+function escH(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+function buildContent(w) {
+  const tid = TOPICS[state.topic].id;
+  const checked = getChecked(tid, w.id);
+  const ph = {Beginner:'bg',Intermediate:'im',Advanced:'ad'}[w.phase];
+
+  // ── Tab 0: เนื้อหา
+  let tab0 = `
+    ${w.intro?`<div class="week-intro">${w.intro}</div><div class="sec-title" style="margin-top:0">หัวข้อสำคัญ</div>`:''}
+    ${w.notes.map((n,ni)=>`<div class="note-expand" data-ni="${ni}">
+      <div class="note-trigger">
+        <span class="note-chevron">▶</span>
+        <div class="note-title">${n.t}</div>
+      </div>
+      ${n.detail?`<div class="note-body"><div class="note-body-inner">
+        <div class="note-detail">${n.detail}</div>
+        ${n.example?`<div class="note-ex-label ${n.exType||'analogy'}">${n.exType==='code'?'ตัวอย่าง Code':'เปรียบเทียบ'}</div>
+        <div class="${n.exType==='code'?'note-ex-code':'note-ex-text'}">${n.exType==='code'?escH(n.example):n.example}</div>`:''}
+      </div></div>`:''}
+    </div>`).join('')}`;
+
+  if (w.table) {
+    tab0 += `<div class="sec-title">เปรียบเทียบ</div>
+    <div class="tbl-wrap"><table>
+      <thead><tr>${w.table.head.map(h=>`<th>${escH(h)}</th>`).join('')}</tr></thead>
+      <tbody>${w.table.rows.map(r=>`<tr>${r.map((c,i)=>`<td>${i===0?`<strong>${escH(c)}</strong>`:escH(c)}</td>`).join('')}</tr>`).join('')}</tbody>
+    </table></div>`;
+  }
+
+  // ── Tab 1: ฝึกปฏิบัติ (Sessions)
+  const tab1 = `
+    <div class="sessions">
+      <div class="sess-card">
+        <div class="sess-label a">📚 Session A — ทฤษฎี & อ่าน (2 ชม.)</div>
+        ${w.sessionA.map(s=>`<div class="sess-item"><span class="sess-bullet">›</span>${escH(s)}</div>`).join('')}
+      </div>
+      <div class="sess-card">
+        <div class="sess-label b">⚙️ Session B — ลงมือทำ (2 ชม.)</div>
+        ${w.sessionB.map(s=>`<div class="sess-item"><span class="sess-bullet">›</span>${escH(s)}</div>`).join('')}
+      </div>
+    </div>
+    <div class="sec-title" style="margin-top:18px">แหล่งเรียนรู้</div>
+    ${w.resources.map(r=>`<a class="res-item" href="${r.u}" target="_blank" rel="noopener"><span class="res-ico">↗</span><span>${escH(r.n)}</span><span class="res-arrow">›</span></a>`).join('')}`;
+
+  // ── Tab 2: Commands
+  const tab2 = `
+    <div class="card">
+      <div class="card-head">
+        <div class="card-ico ico-blue">💻</div>
+        <div><div class="card-title">Commands & Examples</div><div class="card-sub">คำสั่งที่ต้องฝึกให้คล่องใน Week นี้</div></div>
+      </div>
+      <div class="code-block">
+        <div class="code-topbar">
+          <span class="code-lang-tag">bash</span>
+          <button class="copy-btn" onclick="copyCode(this)">copy</button>
+        </div>
+        <pre><code class="language-bash">${escH(w.commands)}</code></pre>
+      </div>
+    </div>`;
+
+  // ── Tab 3: Checklist
+  const doneCount = checked.length;
+  const total = w.checklist.length;
+  const pctFill = total ? Math.round(doneCount/total*100) : 0;
+  const allDone = doneCount >= total;
+  const tab3 = `
+    <div class="check-progress">
+      <div class="chk-prog-bar"><div class="chk-prog-fill" style="width:${pctFill}%"></div></div>
+      <div class="chk-prog-text">${doneCount}/${total}</div>
+    </div>
+    <div id="chk-list">
+      ${w.checklist.map((item,i)=>`
+        <div class="check-item ${checked.includes(i)?'done':''}" data-wi="${w.id}" data-ci="${i}">
+          <div class="chk-box"><span class="chk-tick">✓</span></div>
+          <div class="chk-lbl">${escH(item)}</div>
+        </div>`).join('')}
+    </div>
+    <div class="done-banner ${allDone?'show':''}" id="done-banner">
+      <span style="font-size:26px">🎉</span>
+      <div>
+        <div class="done-title">Week ${w.num} สำเร็จ!</div>
+        <div class="done-sub">ยอดเยี่ยม! เรียนจบ "${w.title}" แล้ว${w.num < TOPICS[state.topic].weeks.length ? ` — ไปต่อ Week ${w.num+1} ได้เลย` : ' — จบ Docker 12 weeks ครบแล้ว! 🏆'}</div>
+      </div>
+    </div>`;
+
+  return { tab0, tab1, tab2, tab3 };
+}
+
+function selectWeek(idx) {
+  state.week = idx;
+  state.tab = 0;
+  const T = TOPICS[state.topic];
+  const w = T.weeks[idx];
+
+  document.getElementById('welcome').style.display = 'none';
+  document.getElementById('week-view').style.display = 'flex';
+  document.getElementById('week-view').style.flexDirection = 'column';
+
+  document.getElementById('bcTopic').textContent = T.name;
+  document.getElementById('bcWeek').textContent = `W${String(w.num).padStart(2,'0')} — ${w.title}`;
+
+  document.getElementById('prevBtn').disabled = idx === 0;
+  document.getElementById('nextBtn').disabled = idx === T.weeks.length - 1;
+
+  const ph = {Beginner:'bg',Intermediate:'im',Advanced:'ad'}[w.phase];
+  const { tab0, tab1, tab2, tab3 } = buildContent(w);
+
+  document.getElementById('contentArea').innerHTML = `
+    <!-- Hero -->
+    <div class="w-hero">
+      <div class="w-hero-top">
+        <span class="w-num-label">Week ${w.num}</span>
+        <span class="phase-badge ${ph}">${w.phase}</span>
+        <span class="hours-tag">⏱ ${w.hours} ชั่วโมง</span>
+      </div>
+      <h1>${w.title}</h1>
+      <div class="w-desc">${w.description}</div>
+      <div class="concepts">${w.keyConcepts.map(c=>`<span class="ctag">${c}</span>`).join('')}</div>
+    </div>
+
+    <!-- Objective -->
+    <div class="objective">
+      <div class="obj-icon">🎯</div>
+      <div>
+        <div class="obj-label">Learning Objective</div>
+        <div class="obj-text">${w.objective}</div>
+      </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="tabs-bar">
+      <button class="tab-btn active" data-tab="0">📖 เนื้อหา</button>
+      <button class="tab-btn" data-tab="1">🛠️ ฝึกปฏิบัติ</button>
+      <button class="tab-btn" data-tab="2">💻 Commands</button>
+      <button class="tab-btn" data-tab="3">✅ Checklist</button>
+    </div>
+
+    <div class="tab-panel active" data-panel="0">${tab0}</div>
+    <div class="tab-panel" data-panel="1">${tab1}</div>
+    <div class="tab-panel" data-panel="2">${tab2}</div>
+    <div class="tab-panel" data-panel="3">${tab3}</div>
+  `;
+
+  // Highlight code
+  document.querySelectorAll('pre code').forEach(el => hljs.highlightElement(el));
+
+  // Scroll top
+  document.getElementById('week-view').scrollTo({top:0,behavior:'smooth'});
+
+  renderWeekList(document.getElementById('searchBox').value);
+  updateProgress();
+}
+
+// Tab switching
+document.getElementById('contentArea').addEventListener('click', e => {
+  // Expandable note cards
+  const noteCard = e.target.closest('.note-expand');
+  if (noteCard && !e.target.closest('.note-body')) {
+    noteCard.classList.toggle('open');
+    return;
+  }
+  // Tab buttons
+  const btn = e.target.closest('.tab-btn');
+  if (btn) {
+    const t = parseInt(btn.dataset.tab);
+    document.querySelectorAll('.tab-btn').forEach((b,i) => b.classList.toggle('active', i===t));
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.toggle('active', parseInt(p.dataset.panel)===t));
+    return;
+  }
+  // Checklist items
+  const item = e.target.closest('.check-item[data-wi]');
+  if (item) {
+    const wid = item.dataset.wi;
+    const ci = parseInt(item.dataset.ci);
+    const T = TOPICS[state.topic];
+    const w = T.weeks.find(x=>x.id===wid);
+    let checked = getChecked(T.id, wid);
+    if (checked.includes(ci)) checked = checked.filter(x=>x!==ci);
+    else checked.push(ci);
+    setChecked(T.id, wid, checked);
+
+    // Update checklist UI
+    document.querySelectorAll('.check-item[data-wi]').forEach((el,i) => {
+      const idx = parseInt(el.dataset.ci);
+      el.classList.toggle('done', checked.includes(idx));
+    });
+
+    // Update progress bar inside checklist
+    const total = w.checklist.length;
+    const pct = total ? Math.round(checked.length/total*100) : 0;
+    const fill = document.querySelector('.chk-prog-fill');
+    const txt = document.querySelector('.chk-prog-text');
+    if (fill) fill.style.width = pct+'%';
+    if (txt) txt.textContent = `${checked.length}/${total}`;
+
+    // Done banner
+    const banner = document.getElementById('done-banner');
+    if (banner) banner.classList.toggle('show', checked.length >= total);
+
+    updateProgress();
+    renderWeekList(document.getElementById('searchBox').value);
+    return;
+  }
+});
+
+// Copy code
+function copyCode(btn) {
+  const code = btn.closest('.code-block').querySelector('code');
+  navigator.clipboard.writeText(code.innerText).then(() => {
+    btn.textContent = '✓ copied!';
+    btn.style.color = 'var(--green)';
+    setTimeout(() => { btn.textContent = 'copy'; btn.style.color = ''; }, 2000);
+  });
+}
+
+// Nav buttons
+document.getElementById('prevBtn').addEventListener('click', () => {
+  if (state.week > 0) selectWeek(state.week - 1);
+});
+document.getElementById('nextBtn').addEventListener('click', () => {
+  const T = TOPICS[state.topic];
+  if (state.week < T.weeks.length - 1) selectWeek(state.week + 1);
+});
+
+// Start button
+document.getElementById('startBtn').addEventListener('click', () => selectWeek(0));
+
+// Search
+document.getElementById('searchBox').addEventListener('input', e => renderWeekList(e.target.value));
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (document.activeElement.tagName === 'INPUT') return;
+  if (e.key === 'ArrowRight') { e.preventDefault(); document.getElementById('nextBtn').click(); }
+  if (e.key === 'ArrowLeft') { e.preventDefault(); document.getElementById('prevBtn').click(); }
+});
+
+// Switch topic
+function switchTopic(i) {
+  state.topic = i;
+  state.week = -1;
+  document.getElementById('welcome').style.display = 'flex';
+  document.getElementById('week-view').style.display = 'none';
+  const T = TOPICS[i];
+  document.getElementById('wlcIcon').textContent = T.icon;
+  document.getElementById('wlcTitle').textContent = T.name + ' Learning Hub';
+  renderPills();
+  renderWeekList();
+  updateProgress();
+}
+
+// ── INIT ──
+renderPills();
+renderWeekList();
+updateProgress();
+</script>
+</body>
+</html>
